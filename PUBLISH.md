@@ -32,9 +32,31 @@ git remote add origin https://github.com/<utente>/lavender-nethunter-android17.g
 git push -u origin main
 ```
 
+## 1-bis. Modo automatico (token, senza login interattivo)
+
+Se non vuoi fare `gh auth login` (serve un browser), usa uno script che fa tutto:
+repo, push, description, topics e release con i due zip.
+
+```bash
+cd repo-lavender-nethunter
+GITHUB_TOKEN=<token> ./scripts/publish.sh
+```
+
+Il token va creato su GitHub: *Settings → Developer settings → Personal access tokens*,
+con scope **`repo`** se è un token classic, oppure con **Contents: read/write** e
+**Administration: read/write** sul repository se è fine-grained (fine-grained richiede di
+scegliere l'account come owner perché il repo non esiste ancora).
+
+Opzioni: `REPO_NAME=... TAG=v1.0.0 VISIBILITY=private ./scripts/publish.sh`.
+
+Lo script verifica prima gli hash dei due zip (`sha256sum -c SHA256SUMS`) e si ferma se non
+corrispondono. **Il token non va mai scritto in un file del repo** (`.gitignore` non basta):
+passalo solo come variabile d'ambiente per quel comando, poi revocalo dal sito.
+
 ## 2. Metadati del repo
 
-Sul sito del repo — *Settings → General*:
+Sul sito del repo — *Settings → General* (se usi `scripts/publish.sh` questi due punti sono
+già fatti dallo script):
 
 - **Description**: `Kali NetHunter kernel for Redmi Note 7 (lavender) on crDroid 13.1 / Android 17. mac80211 + ath9k_htc (monitor & injection), USBNet, HID, Bluetooth.`
 - **Topics**: `kali-linux` `nethunter` `lavender` `redmi-note-7` `sdm660` `android17` `crdroid` `kernel` `monitor-mode` `wifi-injection` `penetration-testing`
