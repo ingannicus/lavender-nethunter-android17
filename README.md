@@ -125,8 +125,8 @@ Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 - ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
 - ⏳ Monitor mode / injection / attacchi HID: da testare nella prossima sessione.
 
-> Per ora in release è pubblicato **solo lo zip da flashare**; il codice sorgente/build
-> completo seguirà in un aggiornamento successivo.
+> Per ora in release è pubblicato **solo lo zip da flashare**. Nei prossimi giorni verrà
+> pubblicata la **release completa** (codice sorgente, patch, configurazione e build).
 
 ## Autore
 
