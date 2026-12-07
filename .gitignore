@@ -1,0 +1,10 @@
+.work/
+out*/
+*.ko
+*.o
+*.a
+*.zip
+*.img
+*.tar.gz
+*.patch.orig
+*.patch.rej
