@@ -52,7 +52,7 @@ Verifica sempre l'hash dopo il download (`sha256sum -c SHA256SUMS`).
 
 1. backup di `boot` da recovery;
 2. flash di `kernel-lavender-nethunter-drhacker-r416.zip` in recovery (OrangeFox, ultima versione stabile);
-3. flash di Magisk **subito dopo** (serve per il chroot);
+3. flash di **Magisk 31.1** **subito dopo** (serve per il chroot);
 4. riavvio; verifica in *Impostazioni → Info telefono → Versione kernel*:
    deve contenere `nethunter-by-drhacker`;
 5. app NetHunter + chroot Kali.
@@ -120,7 +120,7 @@ sudo apt install build-essential bison flex bc libssl-dev libelf-dev python3 zip
 Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 
 - ✅ Boot del kernel (`uname` contiene `nethunter-by-drhacker-0.17.3`, banner `nethunter by drhacker` in `dmesg`).
-- ✅ Flash da recovery **OrangeFox** (ultima versione stabile).
+- ✅ Flash da recovery **OrangeFox** (ultima versione stabile) + **Magisk 31.1**.
 - ✅ App Kali NetHunter installata, chroot Kali full arm64 avviato.
 - ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
 - ⏳ Monitor mode / injection / attacchi HID: da testare nella prossima sessione.

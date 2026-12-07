@@ -56,7 +56,7 @@ Indice:
 **Software**
 
 - la ROM `crDroidAndroid-17.0-*-lavender-v13.1`;
-- Magisk (ultima versione stabile);
+- Magisk **31.1**;
 - almeno **8 GB liberi** per il chroot full;
 - batteria sopra il 50% durante i flash.
 
@@ -102,7 +102,7 @@ il pacchetto. Se boota quello, boota anche il NetHunter.
 
 ## 5. Root con Magisk
 
-1. Recovery → *Install* → `Magisk-vXX.X.zip`.
+1. Recovery → *Install* → `Magisk-v31.1.zip` (o apk rinominato).
 2. Riavvia.
 3. Apri Magisk: deve dire *Installato* con una versione.
 4. Al primo avvio di app che chiedono root, concedi il permesso.

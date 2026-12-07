@@ -11,7 +11,7 @@ questa combinazione ROM + NetHunter.
 | `kernel-lavender-nethunter-drhacker-r416.zip` | 23.092.837 B | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
 | `kernel-lavender-vanilla-r416.zip` (controllo, senza NetHunter) | 21.406.204 B | `6034bfc1e593f11f067760ea6991f17432761c36a0adb793482a16c0863e8267` |
 
-Flash da recovery (TWRP), poi subito Magisk. Guida completa: [docs/GUIDA.md](docs/GUIDA.md).
+Flash da recovery (OrangeFox, ultima versione stabile), poi subito **Magisk 31.1**. Guida completa: [docs/GUIDA.md](docs/GUIDA.md).
 
 ## Kernel
 
