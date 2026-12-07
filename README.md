@@ -44,15 +44,14 @@ I due zip sono nelle [release](../../releases) di questo repo e su
 
 | File | Cosa è | sha256 |
 |---|---|---|
-| `kernel-lavender-vanilla-r416.zip` | solo kernel della ROM, nessuna opzione NetHunter — serve da controllo | `6034bfc1e593f11f067760ea6991f17432761c36a0adb793482a16c0863e8267` |
-| `kernel-lavender-nethunter-drhacker-r416.zip` | kernel NetHunter completo | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
+| `kernel-lavender-nethunter-drhacker-r416.zip` | kernel NetHunter completo (unico zip pubblicato in release) | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
 
 Verifica sempre l'hash dopo il download (`sha256sum -c SHA256SUMS`).
 
 ## Installazione in breve
 
 1. backup di `boot` da recovery;
-2. flash di `kernel-lavender-nethunter-drhacker-r416.zip` in recovery (TWRP);
+2. flash di `kernel-lavender-nethunter-drhacker-r416.zip` in recovery (OrangeFox, ultima versione stabile);
 3. flash di Magisk **subito dopo** (serve per il chroot);
 4. riavvio; verifica in *Impostazioni → Info telefono → Versione kernel*:
    deve contenere `nethunter-by-drhacker`;
@@ -115,6 +114,45 @@ sudo apt install build-essential bison flex bc libssl-dev libelf-dev python3 zip
   Su questa ROM `CONFIG_MODULES` non è attivo, quindi non ci sono moduli esterni.
 - CFI e LTO restano attivi come nell'originale: non disattivarli "per far bootare", è la
   toolchain che deve essere quella giusta.
+
+## Stato dei test
+
+Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
+
+- ✅ Boot del kernel (`uname` contiene `nethunter-by-drhacker-0.17.3`, banner `nethunter by drhacker` in `dmesg`).
+- ✅ Flash da recovery **OrangeFox** (ultima versione stabile).
+- ✅ App Kali NetHunter installata, chroot Kali full arm64 avviato.
+- ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
+- ⏳ Monitor mode / injection / attacchi HID: da testare nella prossima sessione.
+
+> Per ora in release è pubblicato **solo lo zip da flashare**; il codice sorgente/build
+> completo seguirà in un aggiornamento successivo.
+
+## Autore
+
+Progetto realizzato da **Rocco DeGiacomo**.
+
+- GitHub: `ingannicus@gmail.com`
+- Repo: `lavender-nethunter-android17`
+
+## Disclaimer legale
+
+Questo progetto è pubblicato **esclusivamente per uso di studio, ricerca e test di
+sicurezza su dispositivi e reti di proprietà dell'utente o per cui si possiede
+autorizzazione scritta esplicita**. L'autore **non è in alcun modo responsabile** di
+alcun danno, diretto o indiretto, a dispositivi, dati, garanzie, sistemi o terzi,
+derivante dall'uso, dal flash o dalla modifica del kernel e degli strumenti qui
+descritti. L'uso è a **proprio rischio e pericolo**; il flash di un kernel può
+bloccare l'avvio del telefono: mantieni sempre un backup di `boot` e della ROM stock.
+
+Monitor mode, packet injection e attacchi HID vanno eseguiti **solo** su reti e
+dispositivi propri o con autorizzazione scritta. Qualsiasi uso non autorizzato è
+responsabilità esclusiva dell'utente e può violare le leggi vigenti (in Italia:
+artt. 615-ter, 617-quater c.p., d.lgs. 231/2001 e normativa GDPR ove applicabile).
+
+Il software è fornito **"AS IS"**, senza garanzie di alcun tipo, esplicite o implicite,
+inclusa l'idoneità a uno scopo particolare. L'autore declina ogni responsabilità per
+perdita di dati, danni hardware, violazioni di policy o conseguenze legali.
 
 ## Crediti
 

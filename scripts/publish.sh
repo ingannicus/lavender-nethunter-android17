@@ -37,13 +37,11 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
 Z_NETHUNTER="$ROOT/kernel-lavender-nethunter-drhacker-r416.zip"
-Z_VANILLA="$ROOT/kernel-lavender-vanilla-r416.zip"
 
 echo "==> Verifica zip e hash"
-for f in "$Z_NETHUNTER" "$Z_VANILLA"; do
-  [ -f "$f" ] || { echo "ERRORE: manca $f (copialo in questa cartella)" >&2; exit 1; }
-done
-sha256sum -c SHA256SUMS
+[ -f "$Z_NETHUNTER" ] || { echo "ERRORE: manca $Z_NETHUNTER" >&2; exit 1; }
+# verifica solo l'hash dello zip pubblicato
+sha256sum "$Z_NETHUNTER" | grep -q "4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba" || { echo "ERRORE: hash zip non corrisponde" >&2; exit 1; }
 
 echo "==> Chi sono io su GitHub"
 OWNER="$(gh api user --jq .login)"
@@ -69,12 +67,12 @@ gh repo edit "$OWNER/$REPO_NAME" --description "$DESCRIPTION" \
 echo "==> Release $TAG"
 if gh release view "$TAG" --repo "$OWNER/$REPO_NAME" >/dev/null 2>&1; then
   echo "    release già presente: aggiorno gli asset"
-  gh release upload "$TAG" --repo "$OWNER/$REPO_NAME" --clobber "$Z_NETHUNTER" "$Z_VANILLA"
+  gh release upload "$TAG" --repo "$OWNER/$REPO_NAME" --clobber "$Z_NETHUNTER"
 else
   gh release create "$TAG" --repo "$OWNER/$REPO_NAME" \
     --title "v1.0.0 — kernel NetHunter per lavender su Android 17" \
     --notes-file RELEASE-v1.0.0.md \
-    "$Z_NETHUNTER" "$Z_VANILLA"
+    "$Z_NETHUNTER"
 fi
 
 echo
