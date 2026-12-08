@@ -3,6 +3,10 @@
 Questa guida copre tutto il percorso: dal telefono già con la ROM crDroid 13.1 (Android 17)
 al chroot Kali funzionante, fino a mettere una scheda USB in monitor mode e catturare traffico.
 
+> **Devi ancora installare la ROM?** Se arrivi da un'altra ROM e ti serve il passaggio
+> completo — backup, Format Data, flash di crDroid 13.1 e poi del kernel — parti da
+> [`INSTALLAZIONE.md`](INSTALLAZIONE.md).
+
 Indice:
 
 1. [Cosa ottieni e cosa non ottieni](#1-cosa-ottieni-e-cosa-non-ottieni)

@@ -134,6 +134,9 @@ Verifica sempre l'hash dopo il download (`sha256sum -c SHA256SUMS`).
 5. app NetHunter + chroot Kali.
 
 Procedura dettagliata, monitor mode e troubleshooting: [`docs/GUIDA.md`](docs/GUIDA.md).
+Se invece parti da un'altra ROM (installazione pulita con formattazione di Data):
+[`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md), con hash della ROM, backup di EFS/Persist
+e avviso FRP.
 
 ## Contenuto del repo
 
@@ -145,6 +148,7 @@ anykernel/anykernel.sh                         script AnyKernel3 usato negli zip
 scripts/build.sh                               build riproducibile (scarica sorgente + clang)
 scripts/publish.sh                             pubblicazione repo + release su GitHub
 SHA256SUMS                                     hash degli zip pubblicati
+docs/INSTALLAZIONE.md                          installazione da zero: crDroid 13.1 + kernel, passo per passo
 docs/GUIDA.md                                  guida completa: flash, chroot, monitor mode
 docs/STORIA.md                                 cronologia tecnica del progetto
 ```
