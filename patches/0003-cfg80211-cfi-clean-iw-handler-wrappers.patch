@@ -1,0 +1,148 @@
+From 1b570f5ee402af5f7a8318d78e1b56dc57da8d54 Mon Sep 17 00:00:00 2001
+From: _pirat3 <9590781+thingsmart@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 20:03:25 +0000
+Subject: [PATCH] cfg80211: wext: register CFI-clean iw_handler wrappers
+
+wext-core calls the cfg80211 compat handlers through an iw_handler pointer,
+but cfg80211_wext_* take the specific member of union iwreq_data (u32 *,
+struct iw_freq *, ...) and were put in cfg80211_handlers[] with an
+(iw_handler) cast. With CONFIG_CFI_CLANG every such call is a type
+mismatch: SIOCGIWMODE on an ath9k_htc interface (aireplay-ng, iwconfig)
+panicked with "CFI failure (target: cfg80211_wext_giwmode.cfi_jt)".
+
+The ROM keeps CONFIG_CFG80211_WEXT off; NetHunter needs it. Register
+wrappers with the exact iw_handler prototype that pass the same pointer on
+by direct call. Behaviour is unchanged; exported symbols are untouched.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ net/wireless/wext-compat.c | 112 ++++++++++++++++++++++++++-----------
+ 1 file changed, 80 insertions(+), 32 deletions(-)
+
+diff --git a/net/wireless/wext-compat.c b/net/wireless/wext-compat.c
+index 18f5dc80d..ad82b4117 100644
+--- a/net/wireless/wext-compat.c
++++ b/net/wireless/wext-compat.c
+@@ -1473,39 +1473,87 @@ static int cfg80211_wext_siwpmksa(struct net_device *dev,
+ 	}
+ }
+ 
++/*
++ * CFI: wext-core calls these through an iw_handler pointer. The cfg80211_wext_*
++ * functions take the specific member of union iwreq_data (u32 *, struct iw_freq *,
++ * ...), so the (iw_handler) casts that used to fill the table make every call a
++ * CFI type mismatch (kernel panic with CONFIG_CFI_CLANG). Register thin wrappers
++ * with the exact iw_handler prototype instead; they pass the same pointer on with
++ * a direct call, so behaviour is unchanged.
++ */
++#define CFG80211_WEXT_IW(name)							\
++static int name##_iw(struct net_device *dev, struct iw_request_info *info,	\
++		     union iwreq_data *wrqu, char *extra)			\
++{									\
++	return name(dev, info, (void *)wrqu, extra);				\
++}
++
++CFG80211_WEXT_IW(cfg80211_wext_giwname)
++CFG80211_WEXT_IW(cfg80211_wext_siwfreq)
++CFG80211_WEXT_IW(cfg80211_wext_giwfreq)
++CFG80211_WEXT_IW(cfg80211_wext_siwmode)
++CFG80211_WEXT_IW(cfg80211_wext_giwmode)
++CFG80211_WEXT_IW(cfg80211_wext_giwrange)
++CFG80211_WEXT_IW(cfg80211_wext_siwap)
++CFG80211_WEXT_IW(cfg80211_wext_giwap)
++CFG80211_WEXT_IW(cfg80211_wext_siwmlme)
++CFG80211_WEXT_IW(cfg80211_wext_siwscan)
++CFG80211_WEXT_IW(cfg80211_wext_giwscan)
++CFG80211_WEXT_IW(cfg80211_wext_siwessid)
++CFG80211_WEXT_IW(cfg80211_wext_giwessid)
++CFG80211_WEXT_IW(cfg80211_wext_siwrate)
++CFG80211_WEXT_IW(cfg80211_wext_giwrate)
++CFG80211_WEXT_IW(cfg80211_wext_siwrts)
++CFG80211_WEXT_IW(cfg80211_wext_giwrts)
++CFG80211_WEXT_IW(cfg80211_wext_siwfrag)
++CFG80211_WEXT_IW(cfg80211_wext_giwfrag)
++CFG80211_WEXT_IW(cfg80211_wext_siwtxpower)
++CFG80211_WEXT_IW(cfg80211_wext_giwtxpower)
++CFG80211_WEXT_IW(cfg80211_wext_siwretry)
++CFG80211_WEXT_IW(cfg80211_wext_giwretry)
++CFG80211_WEXT_IW(cfg80211_wext_siwencode)
++CFG80211_WEXT_IW(cfg80211_wext_giwencode)
++CFG80211_WEXT_IW(cfg80211_wext_siwpower)
++CFG80211_WEXT_IW(cfg80211_wext_giwpower)
++CFG80211_WEXT_IW(cfg80211_wext_siwgenie)
++CFG80211_WEXT_IW(cfg80211_wext_siwauth)
++CFG80211_WEXT_IW(cfg80211_wext_giwauth)
++CFG80211_WEXT_IW(cfg80211_wext_siwencodeext)
++CFG80211_WEXT_IW(cfg80211_wext_siwpmksa)
++
+ static const iw_handler cfg80211_handlers[] = {
+-	[IW_IOCTL_IDX(SIOCGIWNAME)]	= (iw_handler) cfg80211_wext_giwname,
+-	[IW_IOCTL_IDX(SIOCSIWFREQ)]	= (iw_handler) cfg80211_wext_siwfreq,
+-	[IW_IOCTL_IDX(SIOCGIWFREQ)]	= (iw_handler) cfg80211_wext_giwfreq,
+-	[IW_IOCTL_IDX(SIOCSIWMODE)]	= (iw_handler) cfg80211_wext_siwmode,
+-	[IW_IOCTL_IDX(SIOCGIWMODE)]	= (iw_handler) cfg80211_wext_giwmode,
+-	[IW_IOCTL_IDX(SIOCGIWRANGE)]	= (iw_handler) cfg80211_wext_giwrange,
+-	[IW_IOCTL_IDX(SIOCSIWAP)]	= (iw_handler) cfg80211_wext_siwap,
+-	[IW_IOCTL_IDX(SIOCGIWAP)]	= (iw_handler) cfg80211_wext_giwap,
+-	[IW_IOCTL_IDX(SIOCSIWMLME)]	= (iw_handler) cfg80211_wext_siwmlme,
+-	[IW_IOCTL_IDX(SIOCSIWSCAN)]	= (iw_handler) cfg80211_wext_siwscan,
+-	[IW_IOCTL_IDX(SIOCGIWSCAN)]	= (iw_handler) cfg80211_wext_giwscan,
+-	[IW_IOCTL_IDX(SIOCSIWESSID)]	= (iw_handler) cfg80211_wext_siwessid,
+-	[IW_IOCTL_IDX(SIOCGIWESSID)]	= (iw_handler) cfg80211_wext_giwessid,
+-	[IW_IOCTL_IDX(SIOCSIWRATE)]	= (iw_handler) cfg80211_wext_siwrate,
+-	[IW_IOCTL_IDX(SIOCGIWRATE)]	= (iw_handler) cfg80211_wext_giwrate,
+-	[IW_IOCTL_IDX(SIOCSIWRTS)]	= (iw_handler) cfg80211_wext_siwrts,
+-	[IW_IOCTL_IDX(SIOCGIWRTS)]	= (iw_handler) cfg80211_wext_giwrts,
+-	[IW_IOCTL_IDX(SIOCSIWFRAG)]	= (iw_handler) cfg80211_wext_siwfrag,
+-	[IW_IOCTL_IDX(SIOCGIWFRAG)]	= (iw_handler) cfg80211_wext_giwfrag,
+-	[IW_IOCTL_IDX(SIOCSIWTXPOW)]	= (iw_handler) cfg80211_wext_siwtxpower,
+-	[IW_IOCTL_IDX(SIOCGIWTXPOW)]	= (iw_handler) cfg80211_wext_giwtxpower,
+-	[IW_IOCTL_IDX(SIOCSIWRETRY)]	= (iw_handler) cfg80211_wext_siwretry,
+-	[IW_IOCTL_IDX(SIOCGIWRETRY)]	= (iw_handler) cfg80211_wext_giwretry,
+-	[IW_IOCTL_IDX(SIOCSIWENCODE)]	= (iw_handler) cfg80211_wext_siwencode,
+-	[IW_IOCTL_IDX(SIOCGIWENCODE)]	= (iw_handler) cfg80211_wext_giwencode,
+-	[IW_IOCTL_IDX(SIOCSIWPOWER)]	= (iw_handler) cfg80211_wext_siwpower,
+-	[IW_IOCTL_IDX(SIOCGIWPOWER)]	= (iw_handler) cfg80211_wext_giwpower,
+-	[IW_IOCTL_IDX(SIOCSIWGENIE)]	= (iw_handler) cfg80211_wext_siwgenie,
+-	[IW_IOCTL_IDX(SIOCSIWAUTH)]	= (iw_handler) cfg80211_wext_siwauth,
+-	[IW_IOCTL_IDX(SIOCGIWAUTH)]	= (iw_handler) cfg80211_wext_giwauth,
+-	[IW_IOCTL_IDX(SIOCSIWENCODEEXT)]= (iw_handler) cfg80211_wext_siwencodeext,
+-	[IW_IOCTL_IDX(SIOCSIWPMKSA)]	= (iw_handler) cfg80211_wext_siwpmksa,
++	[IW_IOCTL_IDX(SIOCGIWNAME)]	= cfg80211_wext_giwname_iw,
++	[IW_IOCTL_IDX(SIOCSIWFREQ)]	= cfg80211_wext_siwfreq_iw,
++	[IW_IOCTL_IDX(SIOCGIWFREQ)]	= cfg80211_wext_giwfreq_iw,
++	[IW_IOCTL_IDX(SIOCSIWMODE)]	= cfg80211_wext_siwmode_iw,
++	[IW_IOCTL_IDX(SIOCGIWMODE)]	= cfg80211_wext_giwmode_iw,
++	[IW_IOCTL_IDX(SIOCGIWRANGE)]	= cfg80211_wext_giwrange_iw,
++	[IW_IOCTL_IDX(SIOCSIWAP)]	= cfg80211_wext_siwap_iw,
++	[IW_IOCTL_IDX(SIOCGIWAP)]	= cfg80211_wext_giwap_iw,
++	[IW_IOCTL_IDX(SIOCSIWMLME)]	= cfg80211_wext_siwmlme_iw,
++	[IW_IOCTL_IDX(SIOCSIWSCAN)]	= cfg80211_wext_siwscan_iw,
++	[IW_IOCTL_IDX(SIOCGIWSCAN)]	= cfg80211_wext_giwscan_iw,
++	[IW_IOCTL_IDX(SIOCSIWESSID)]	= cfg80211_wext_siwessid_iw,
++	[IW_IOCTL_IDX(SIOCGIWESSID)]	= cfg80211_wext_giwessid_iw,
++	[IW_IOCTL_IDX(SIOCSIWRATE)]	= cfg80211_wext_siwrate_iw,
++	[IW_IOCTL_IDX(SIOCGIWRATE)]	= cfg80211_wext_giwrate_iw,
++	[IW_IOCTL_IDX(SIOCSIWRTS)]	= cfg80211_wext_siwrts_iw,
++	[IW_IOCTL_IDX(SIOCGIWRTS)]	= cfg80211_wext_giwrts_iw,
++	[IW_IOCTL_IDX(SIOCSIWFRAG)]	= cfg80211_wext_siwfrag_iw,
++	[IW_IOCTL_IDX(SIOCGIWFRAG)]	= cfg80211_wext_giwfrag_iw,
++	[IW_IOCTL_IDX(SIOCSIWTXPOW)]	= cfg80211_wext_siwtxpower_iw,
++	[IW_IOCTL_IDX(SIOCGIWTXPOW)]	= cfg80211_wext_giwtxpower_iw,
++	[IW_IOCTL_IDX(SIOCSIWRETRY)]	= cfg80211_wext_siwretry_iw,
++	[IW_IOCTL_IDX(SIOCGIWRETRY)]	= cfg80211_wext_giwretry_iw,
++	[IW_IOCTL_IDX(SIOCSIWENCODE)]	= cfg80211_wext_siwencode_iw,
++	[IW_IOCTL_IDX(SIOCGIWENCODE)]	= cfg80211_wext_giwencode_iw,
++	[IW_IOCTL_IDX(SIOCSIWPOWER)]	= cfg80211_wext_siwpower_iw,
++	[IW_IOCTL_IDX(SIOCGIWPOWER)]	= cfg80211_wext_giwpower_iw,
++	[IW_IOCTL_IDX(SIOCSIWGENIE)]	= cfg80211_wext_siwgenie_iw,
++	[IW_IOCTL_IDX(SIOCSIWAUTH)]	= cfg80211_wext_siwauth_iw,
++	[IW_IOCTL_IDX(SIOCGIWAUTH)]	= cfg80211_wext_giwauth_iw,
++	[IW_IOCTL_IDX(SIOCSIWENCODEEXT)]= cfg80211_wext_siwencodeext_iw,
++	[IW_IOCTL_IDX(SIOCSIWPMKSA)]	= cfg80211_wext_siwpmksa_iw,
+ };
+ 
+ const struct iw_handler_def cfg80211_wext_handler = {
+-- 
+2.34.1
+

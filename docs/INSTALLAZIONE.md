@@ -129,7 +129,7 @@ da ripristinare in un minuto se il flash del kernel NetHunter va storto.
 4. Verifica:
 
    ```bash
-   su -c 'uname -a'      # deve contenere nethunter-by-drhacker-0.17.3
+   su -c 'uname -a'      # deve contenere nethunter-by-drhacker-0.17.4
    su -c 'dmesg | grep -i nethunter'
    ```
 

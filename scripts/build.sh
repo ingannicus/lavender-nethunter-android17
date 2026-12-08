@@ -61,6 +61,18 @@ for p in "$ROOT"/patches/*.patch; do
   fi
 done
 
+# ------------------------------------------------------------ firmware ------
+# ath9k_htc chiede ath9k_htc/htc_9271-1.4.0.fw (fallback htc_9271.fw): senza,
+# la chiavetta non parte. Lo incorporiamo nel kernel con CONFIG_EXTRA_FIRMWARE,
+# cosi' il pacchetto non dipende dal firmware scritto in /vendor dalla ROM.
+log "preparo il firmware AR9271"
+FW_URL="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath9k_htc/htc_9271-1.4.0.fw"
+mkdir -p "$SRC/firmware/ath9k_htc"
+if [ ! -s "$SRC/firmware/ath9k_htc/htc_9271-1.4.0.fw" ]; then
+  curl -fL -o "$SRC/firmware/ath9k_htc/htc_9271-1.4.0.fw" "$FW_URL"
+fi
+cp -f "$SRC/firmware/ath9k_htc/htc_9271-1.4.0.fw" "$SRC/firmware/htc_9271.fw"
+
 # ------------------------------------------------------------ AnyKernel3 -----
 if [ ! -d "$WORK/AnyKernel3/.git" ]; then
   git clone --depth 1 "$AK3_REPO" "$WORK/AnyKernel3"
@@ -73,7 +85,7 @@ build_one() {
   local mode=$1 out="$WORK/out-$1" lv
   case "$mode" in
     vanilla)   lv="-SouthWest-NG-0.17.3-dynamic" ;;     # identica alla ROM: serve da controllo
-    nethunter) lv="-nethunter-by-drhacker-0.17.3" ;;
+    nethunter) lv="-nethunter-by-drhacker-0.17.4" ;;
     *) echo "modo sconosciuto: $mode" >&2; exit 1 ;;
   esac
   rm -rf "$out"; mkdir -p "$out"

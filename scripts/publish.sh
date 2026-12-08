@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_NAME="${REPO_NAME:-lavender-nethunter-android17}"
-TAG="${TAG:-v1.0.0}"
+TAG="${TAG:-v1.0.1}"
 VISIBILITY="${VISIBILITY:-public}"
 DESCRIPTION="Kali NetHunter kernel for Xiaomi Redmi Note 7 (lavender) on crDroid 13.1 / Android 17 — monitor mode + injection via USB adapters"
 
@@ -36,12 +36,19 @@ command -v gh >/dev/null 2>&1 || { echo "ERRORE: gh non installato (https://cli.
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
-Z_NETHUNTER="$ROOT/kernel-lavender-nethunter-drhacker-r416.zip"
+Z_NETHUNTER="${Z_NETHUNTER:-$ROOT/kernel-lavender-nethunter-drhacker-r416-$TAG.zip}"
+Z_SOURCE="${Z_SOURCE:-$ROOT/kernel-lavender-nethunter-r416-source-$TAG.tar.gz}"
+NOTES="$ROOT/RELEASE-$TAG.md"
 
 echo "==> Verifica zip e hash"
 [ -f "$Z_NETHUNTER" ] || { echo "ERRORE: manca $Z_NETHUNTER" >&2; exit 1; }
-# verifica solo l'hash dello zip pubblicato
-sha256sum "$Z_NETHUNTER" | grep -q "4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba" || { echo "ERRORE: hash zip non corrisponde" >&2; exit 1; }
+[ -f "$Z_SOURCE" ] || { echo "ERRORE: manca $Z_SOURCE" >&2; exit 1; }
+[ -f "$NOTES" ] || { echo "ERRORE: manca $NOTES" >&2; exit 1; }
+# ogni asset pubblicato deve avere il suo hash in SHA256SUMS
+for f in "$Z_NETHUNTER" "$Z_SOURCE"; do
+  h="$(sha256sum "$f" | cut -d' ' -f1)"
+  grep -q "$h" "$ROOT/SHA256SUMS" || { echo "ERRORE: hash di $(basename "$f") assente in SHA256SUMS" >&2; exit 1; }
+done
 
 echo "==> Chi sono io su GitHub"
 OWNER="$(gh api user --jq .login)"
@@ -67,12 +74,12 @@ gh repo edit "$OWNER/$REPO_NAME" --description "$DESCRIPTION" \
 echo "==> Release $TAG"
 if gh release view "$TAG" --repo "$OWNER/$REPO_NAME" >/dev/null 2>&1; then
   echo "    release già presente: aggiorno gli asset"
-  gh release upload "$TAG" --repo "$OWNER/$REPO_NAME" --clobber "$Z_NETHUNTER"
+  gh release upload "$TAG" --repo "$OWNER/$REPO_NAME" --clobber "$Z_NETHUNTER" "$Z_SOURCE"
 else
   gh release create "$TAG" --repo "$OWNER/$REPO_NAME" \
-    --title "v1.0.0 — kernel NetHunter per lavender su Android 17" \
-    --notes-file RELEASE-v1.0.0.md \
-    "$Z_NETHUNTER"
+    --title "$TAG — kernel NetHunter per lavender su Android 17" \
+    --notes-file "$NOTES" \
+    "$Z_NETHUNTER" "$Z_SOURCE"
 fi
 
 echo

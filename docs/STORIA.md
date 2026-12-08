@@ -128,3 +128,33 @@ kernel su 14 versioni di Android; la più recente è **Android 16**. Android 17 
 Per questo la formulazione usata è **"a nostra conoscenza il primo kernel NetHunter
 pubblicato per `lavender` su Android 17"**: descrive un fatto verificabile (assenza nella
 lista ufficiale e nella ricerca pubblica) senza pretendere di escludere build private.
+
+### 8. v1.0.1 — CFI/WEXT, Bluetooth USB, firmware AR9271
+
+Dopo la v1.0.0 sono arrivati i test di un altro sviluppatore sullo stesso tree (`b684c466c`),
+con la stessa toolchain e la stessa accoppiata LTO+CFI. Il risultato più importante: il kernel
+va in **panic alla prima ioctl WEXT**, quindi con `aireplay-ng`, `iwconfig`, `airmon-ng`.
+
+Causa: `net/wireless/wext-compat.c` registra i 32 handler compat con un cast `(iw_handler)`
+su funzioni che prendono il membro specifico di `union iwreq_data` (`u32 *mode`,
+`struct iw_freq *`, …). Con `CONFIG_CFI_CLANG=y` la chiamata indiretta non corrisponde alla
+firma e il kernel si ferma con `CFI failure (target: cfg80211_wext_giwmode.cfi_jt)`.
+La ROM non lo incontra perché tiene `CONFIG_CFG80211_WEXT` spento; NetHunter lo accende.
+La verifica è stata fatta **sulla nostra stessa build v1.0.0**, estraendo la config dal
+`Image.gz-dtb` pubblicato: `CONFIG_CFI_CLANG=y`, `CONFIG_CFG80211_WEXT=y`, codice non toccato.
+
+Correzione (`patches/0003`, di _pirat3): wrapper con la firma esatta di `iw_handler` che
+inoltrano la chiamata alla funzione originale. Stesso comportamento, simboli esportati
+invariati; nel `vmlinux` ogni wrapper ha il proprio ingresso `.cfi_jt`.
+
+Nella stessa release:
+
+- `CONFIG_BT_HCIBTUSB` (+ `_BCM`, `_RTL`): senza, un dongle USB non diventa mai `hci0`
+  (c'era solo HCI su UART, cioè il Bluetooth interno);
+- firmware AR9271 incorporato con `CONFIG_EXTRA_FIRMWARE` (prima dipendevamo dal firmware
+  scritto in `/vendor` dalla ROM, affermazione mai verificata: ora non serve più);
+- `CONFIG_IP_NF_TARGET_TTL=y` per tethering/MITM;
+- versione kernel `0.17.4`, per distinguere la build corretta dalla `0.17.3`.
+
+Non ancora verificato su dispositivo: flash della 0.17.4, `aireplay-ng --test` in monitor
+mode, HID e Bluetooth con dongle.

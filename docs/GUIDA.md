@@ -347,6 +347,12 @@ ip link set wlan1 up
 
 ## 10. Injection e cattura pacchetti
 
+> **Attenzione alle build vecchie.** Con il kernel v1.0.0 (`0.17.3`) `aireplay-ng`, `iwconfig`
+> e `airmon-ng` mandano il telefono in **kernel panic** (CFI failure su
+> `cfg80211_wext_giwmode`) perché WEXT era registrato con firme incompatibili sotto CFI.
+> Controlla `uname -r`: serve `0.17.4` o successivo (release v1.0.1). Con `iw` (nl80211)
+> il problema non si presenta.
+
 L'injection serve per deauth, handshake, beacon flood. **Solo con AR9271** (o driver esterno):
 
 ```bash
@@ -411,7 +417,7 @@ Per tornare: *USB Function* → **MTP**.
 | Bootloop subito dopo il flash | kernel compilato con toolchain sbagliata (LTO+CFI) | riflasha `kernel-lavender-vanilla-r416.zip` o ripristina `boot-stock.img`. Le build con clang 22 non bootano: è documentato nel README |
 | Recovery: `Updater process ended with ERROR: 1` | zip corrotto o device check | riverifica sha256, riscarica, controlla che sia `lavender` |
 | `wlan1` non appare | OTG senza alimentazione, cavo solo-ricarica, driver assente | `dmesg \| tail -30`, prova hub alimentato, cambia cavo |
-| `dmesg` dice `firmware: failed to load` | firmware non presente nel vendor | il firmware ath9k è incluso nella ROM; se manca, copia `htc_9271-1.4.0.fw` in `/vendor/firmware/` |
+| `dmesg` dice `firmware: failed to load` | kernel senza firmware AR9271 | dalla build `0.17.4` il firmware è **incorporato nel kernel** (`CONFIG_EXTRA_FIRMWARE`): se compare, stai usando una build precedente. Su quelle copia `htc_9271-1.4.0.fw` in `/vendor/firmware/ath9k_htc/` e in `/vendor/firmware/` |
 | `iw: Operation not permitted` | SELinux enforcing | `su -c setenforce 0` (temporaneo); l'app NetHunter imposta permissive all'avvio del chroot |
 | `airmon-ng start` crea `wlan1mon` ma non cattura | monitor mode senza canale | `iw dev wlan1mon set channel 6` |
 | `Injection is working` non compare | scheda senza injection | serve AR9271; Realtek/MTK non iniettano |

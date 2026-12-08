@@ -10,12 +10,27 @@ Bluetooth HCI e supporto moduli.
 > per `lavender` esistevano kernel NetHunter solo su Android precedenti. Dettagli e fonti
 > nella sezione [Verifica del primato](#verifica-del-primato).
 
+## Novità v1.0.1 (kernel 0.17.4)
+
+- **Corretto un kernel panic con CFI e WEXT.** `net/wireless/wext-compat.c` registrava gli
+  handler compat con un cast `(iw_handler)` su funzioni con firma diversa: con
+  `CONFIG_CFI_CLANG=y` + `CONFIG_CFG80211_WEXT=y` la prima ioctl WEXT (`aireplay-ng`,
+  `iwconfig`, `airmon-ng`) produceva
+  `Kernel panic - not syncing: CFI failure (target: cfg80211_wext_giwmode.cfi_jt)`.
+  La patch `0003` registra wrapper con la firma esatta di `iw_handler`. Segnalazione e
+  patch di [_pirat3](https://github.com/thingsmart), testate da lui su Android 17.
+- **Bluetooth con dongle USB**: aggiunti `CONFIG_BT_HCIBTUSB`, `_BCM`, `_RTL`.
+- **Firmware AR9271 incorporato nel kernel** (`CONFIG_EXTRA_FIRMWARE`): l'adattatore parte
+  anche se la ROM non ha `htc_9271-1.4.0.fw` in `/vendor/firmware/`.
+- **`CONFIG_IP_NF_TARGET_TTL`** attivo (tethering/MITM).
+- Versione kernel: `0.17.4`. Il kernel v1.0.0 (0.17.3) **non** va usato per injection.
+
 | | |
 |---|---|
 | Dispositivo | Xiaomi Redmi Note 7 / 7S — `lavender` (SDM660) |
 | ROM di riferimento | crDroid 13.1, Android 17 — `crDroidAndroid-17.0-*-lavender-v13.1` |
 | Base kernel | [`crdroidandroid/android_kernel_xiaomi_sdm660`](https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660) branch `17.0`, commit `b684c466c` |
-| Versione kernel | `4.19.325-cip135-st19-nethunter-by-drhacker-0.17.3` |
+| Versione kernel | `4.19.325-cip135-st19-nethunter-by-drhacker-0.17.4` |
 | Banner | `nethunter by drhacker` (visibile in `dmesg` e in *Versione kernel*) |
 | Toolchain | AOSP `clang-r416183b` (clang 12.0.5) |
 | Packaging | AnyKernel3 ([osm0sis](https://github.com/osm0sis/AnyKernel3)), `Image.gz-dtb` + 4 DTB |
@@ -105,6 +120,9 @@ La cronologia tecnica completa (bootloop, toolchain, conflitti di simboli, build
 | MediaTek MT7601U | `CONFIG_MT7601U` | ✅ (monitor, no injection) |
 | Gadget USB: HID, F_FS, ACM, seriale, NCM/ECM | `CONFIG_USB_CONFIGFS` + funzioni | ✅ |
 | Bluetooth HCI (UART, H4, RFCOMM, HIDP) | `CONFIG_BT_HCIUART` | ✅ |
+| Bluetooth USB (dongle → `hci0`) | `CONFIG_BT_HCIBTUSB` (+ `_BCM`, `_RTL`) | ✅ |
+| Firmware AR9271 incorporato nel kernel | `CONFIG_EXTRA_FIRMWARE` | ✅ |
+| TTL target (tethering/MITM) | `CONFIG_IP_NF_TARGET_TTL` | ✅ |
 | Moduli caricabili (`insmod`/`modprobe`) | `CONFIG_MODULES` | ✅ |
 | SysV IPC per il chroot | `CONFIG_SYSVIPC` | ✅ |
 
@@ -118,15 +136,18 @@ I file sono nelle [release](../../releases) di questo repo:
 
 | File | Cosa è | sha256 |
 |---|---|---|
-| `kernel-lavender-nethunter-drhacker-r416.zip` | kernel NetHunter completo, da flashare | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
-| `kernel-lavender-nethunter-r416-source.tar.gz` | **sorgente completo (GPL-2.0)**: tree già patchato + patch + config + AnyKernel3 | `52f2f1a363b33eaba2e16abb0de215f310f0862d4c9f40a691271bbd67689cf6` |
+| `kernel-lavender-nethunter-drhacker-r416-v1.0.1.zip` | kernel NetHunter completo (0.17.4), da flashare | `adf7266ea4278f9ea58814643053d5f529007495109bd8f98d320a45655ef896` |
+| `kernel-lavender-nethunter-r416-source-v1.0.1.tar.gz` | **sorgente completo (GPL-2.0)**: tree già patchato + patch + config + firmware + AnyKernel3 | `6dcc6b4fb46ad0c6954843e97316037c1235233b5f3c2ae9efae621ad79974c5` |
+
+La release v1.0.0 (kernel 0.17.3) resta online per riferimento, ma **non va usata per
+injection**: si riavvia alla prima ioctl WEXT. Usa la v1.0.1.
 
 Verifica sempre l'hash dopo il download (`sha256sum -c SHA256SUMS`).
 
 ## Installazione in breve
 
 1. backup di `boot` da recovery;
-2. flash di `kernel-lavender-nethunter-drhacker-r416.zip` in recovery (OrangeFox, ultima
+2. flash di `kernel-lavender-nethunter-drhacker-r416-v1.0.1.zip` in recovery (OrangeFox, ultima
    versione stabile);
 3. flash di **Magisk 31.1** subito dopo (serve per il chroot);
 4. riavvio; verifica in *Impostazioni → Info telefono → Versione kernel*: deve contenere
@@ -148,12 +169,14 @@ anykernel/anykernel.sh                         script AnyKernel3 usato negli zip
 scripts/build.sh                               build riproducibile (scarica sorgente + clang)
 scripts/publish.sh                             pubblicazione repo + release su GitHub
 SHA256SUMS                                     hash degli zip pubblicati
+RELEASE-v1.0.1.md                              note della release corrente (kernel 0.17.4)
+RELEASE-v1.0.0.md                              note della prima release (kernel 0.17.3)
 docs/INSTALLAZIONE.md                          installazione da zero: crDroid 13.1 + kernel, passo per passo
 docs/GUIDA.md                                  guida completa: flash, chroot, monitor mode
 docs/STORIA.md                                 cronologia tecnica del progetto
 ```
 
-### Le due patch
+### Le tre patch
 
 **0001 — `ath9k_htc` rinominato.** Il kernel della ROM include sia `ath9k_htc` sia il driver
 Wi-Fi Qualcomm `qca-wifi-host-cmn`, che esportano gli stessi simboli `htc_start`,
@@ -163,6 +186,14 @@ Wi-Fi Qualcomm `qca-wifi-host-cmn`, che esportano gli stessi simboli `htc_start`
 
 **0002 — banner.** Una riga `pr_notice("nethunter by drhacker\n")` in `start_kernel()`,
 visibile in `dmesg` subito dopo la riga del kernel.
+
+**0003 — WEXT e CFI.** I 32 handler in `cfg80211_handlers[]` venivano registrati con un cast
+`(iw_handler)` su funzioni con prototipo diverso (`u32 *mode` invece di `union iwreq_data *`).
+Con `CONFIG_CFI_CLANG=y` ogni chiamata via WEXT è un type mismatch: panico immediato
+(`CFI failure`, riavvio) con `aireplay-ng`, `iwconfig`, `airmon-ng`. La patch aggiunge
+wrapper con la firma esatta di `iw_handler` che inoltrano la chiamata alla funzione
+originale: comportamento identico, simboli esportati invariati. Senza questa patch il kernel
+v1.0.0 (0.17.3) si riavvia alla prima ioctl WEXT.
 
 ## Compilare
 
@@ -190,7 +221,7 @@ sudo apt install build-essential bison flex bc libssl-dev libelf-dev python3 zip
 - Il Wi-Fi interno non supporta monitor mode né injection: serve un adattatore USB OTG.
 - `rtl8xxxu` e `mt7601u` fanno monitor mode ma **non** injection: per `aireplay-ng --test`
   serve un Atheros AR9271 (o un RTL8812AU con driver esterno, non incluso).
-- Il kernel è compilato con la versione `-nethunter-by-drhacker-0.17.3`: eventuali moduli
+- Il kernel è compilato con la versione `-nethunter-by-drhacker-0.17.4`: eventuali moduli
   precompilati con la versione originale non verrebbero caricati. Su questa ROM
   `CONFIG_MODULES` non è attivo, quindi non ci sono moduli esterni.
 - Testato solo su crDroid 13.1 (Android 17) per `lavender`. **Non flashare su altri dispositivi.**
@@ -199,7 +230,9 @@ sudo apt install build-essential bison flex bc libssl-dev libelf-dev python3 zip
 
 Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 
-- ✅ Boot del kernel (`uname` contiene `nethunter-by-drhacker-0.17.3`, banner in `dmesg`).
+- ✅ Boot del kernel v1.0.0 (`uname` conteneva `nethunter-by-drhacker-0.17.3`, banner in `dmesg`).
+- ⏳ Build v1.0.1 (`0.17.4`): non ancora flashata su dispositivo. Il boot è confermato sulla
+  0.17.3; la 0.17.4 cambia solo CFI/WEXT, Bluetooth USB, firmware e TTL.
 - ✅ Flash da recovery **OrangeFox** (ultima versione stabile) + **Magisk 31.1**.
 - ✅ App Kali NetHunter installata, chroot Kali full arm64 avviato.
 - ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
@@ -257,18 +290,18 @@ il testo della licenza è anche dentro lo zip). Un binario GPL distribuito senza
 | Elemento | Dove |
 |---|---|
 | Sorgente di base (non modificato) | [`crdroidandroid/android_kernel_xiaomi_sdm660`](https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660), branch `17.0`, commit `b684c466c` |
-| Tutte le modifiche al kernel | [`patches/0001`](patches/0001-ath9k-htc-rename-conflicting-symbols.patch), [`patches/0002`](patches/0002-banner-nethunter-by-drhacker.patch) |
+| Tutte le modifiche al kernel | [`patches/0001`](patches/0001-ath9k-htc-rename-conflicting-symbols.patch), [`patches/0002`](patches/0002-banner-nethunter-by-drhacker.patch), [`patches/0003`](patches/0003-cfg80211-cfi-clean-iw-handler-wrappers.patch) |
 | Configurazione | `vendor/xiaomi/sdm660_defconfig` + `vendor/xiaomi/lavender.config` della ROM, più [`configs/nethunter.config`](configs/nethunter.config) |
 | Toolchain | AOSP `clang-r416183b` (clang 12.0.5), `LLVM=1 LLVM_IAS=1` |
-| Stringa di versione | `-nethunter-by-drhacker-0.17.3` (`LOCALVERSION`) |
+| Stringa di versione | `-nethunter-by-drhacker-0.17.4` (`LOCALVERSION`) |
 | Procedura completa | [`scripts/build.sh`](scripts/build.sh) |
-| **Archivio sorgente** (asset della release) | [`kernel-lavender-nethunter-r416-source.tar.gz`](https://github.com/ingannicus/lavender-nethunter-android17/releases/download/v1.0.0/kernel-lavender-nethunter-r416-source.tar.gz) — tree già patchato + `patches/`, `configs/`, `anykernel/`, `scripts/`, `PROVENANCE.txt` |
+| **Archivio sorgente** (asset della release) | [`kernel-lavender-nethunter-r416-source-v1.0.1.tar.gz`](https://github.com/ingannicus/lavender-nethunter-android17/releases/download/v1.0.1/kernel-lavender-nethunter-r416-source-v1.0.1.tar.gz) — tree già patchato + `patches/`, `configs/`, `anykernel/`, `scripts/`, firmware, `PROVENANCE.txt` |
 
-**Verifica fatta sul tree che ha prodotto lo zip.** `git diff --name-only` restituisce 7 file
+**Verifica fatta sul tree che ha prodotto lo zip.** `git diff --name-only` restituisce 8 file
 (`ath9k/htc_drv_init.c`, `htc_drv_main.c`, `htc_drv_txrx.c`, `htc_hst.c`, `htc_hst.h`,
-`wmi.c`, `init/main.c`) ed è esattamente l'elenco dei file toccati dalle due patch: non
-esiste alcuna modifica al kernel pubblicata solo come binario, nessun driver proprietario,
-nessuna patch tenuta privata.
+`wmi.c`, `init/main.c`, `net/wireless/wext-compat.c`) ed è esattamente l'elenco dei file
+toccati dalle tre patch: non esiste alcuna modifica al kernel pubblicata solo come binario,
+nessun driver proprietario, nessuna patch tenuta privata.
 
 Ricostruzione manuale:
 
@@ -284,7 +317,7 @@ compila `Image.gz-dtb` e impacchetta con AnyKernel3.
 
 **Chi ridistribuisce lo zip** (forum, Telegram, sito) deve mantenere questo repo pubblico e
 linkato: è così che la GPL viene rispettata. Se modifichi il kernel, aggiungi una patch
-(`git diff > patches/0003-....patch`) e aggiorna questo elenco: mai distribuire una build con
+(`git diff > patches/0004-....patch`) e aggiorna questo elenco: mai distribuire una build con
 modifiche non pubblicate.
 
 > **Se pubblichi la release su XDA-Developers**, metti `[GPL]` nel titolo del thread e linka
