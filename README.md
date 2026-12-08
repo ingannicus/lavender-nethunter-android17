@@ -208,7 +208,7 @@ Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 
 ## Autore
 
-Progetto realizzato da **Rocco DeGiacomo**.
+Progetto realizzato da **Rocco Degiacomo**.
 
 - GitHub: [`ingannicus`](https://github.com/ingannicus)
 - Email: `ingannicus@gmail.com`
