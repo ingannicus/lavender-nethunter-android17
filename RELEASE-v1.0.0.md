@@ -1,17 +1,21 @@
-# v1.0.0 — Kali NetHunter per Redmi Note 7 (lavender) su Android 17
+# v1.0.0 — Kernel NetHunter Android 17 per Redmi Note 7 (lavender)
 
-Primo kernel NetHunter per Xiaomi Redmi Note 7 / 7S (`lavender`, SDM660) basato sul kernel
-di **crDroid 13.1 / Android 17**: a nostra conoscenza non esisteva una build funzionante per
-questa combinazione ROM + NetHunter.
+Kernel **Kali NetHunter per Android 17** su Xiaomi Redmi Note 7 / 7S (`lavender`, SDM660),
+basato sul kernel di **crDroid 13.1 / Android 17**.
+
+**A nostra conoscenza è il primo kernel NetHunter per `lavender` su Android 17.** Verifica:
+la lista ufficiale Kali NetHunter (aggiornata al 16 ottobre 2026) si ferma ad Android 16 e
+non include `lavender`; per questo dispositivo esistevano kernel NetHunter solo su Android
+precedenti. Nessun kernel NetHunter per Android 17 è risultato pubblico nella ricerca.
 
 ## Download
 
 | File | Dimensioni | sha256 |
 |---|---|---|
 | `kernel-lavender-nethunter-drhacker-r416.zip` | 23.092.837 B | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
-| `kernel-lavender-vanilla-r416.zip` (controllo, senza NetHunter) | 21.406.204 B | `6034bfc1e593f11f067760ea6991f17432761c36a0adb793482a16c0863e8267` |
 
-Flash da recovery (OrangeFox, ultima versione stabile), poi subito **Magisk 31.1**. Guida completa: [docs/GUIDA.md](docs/GUIDA.md).
+Flash da recovery (**OrangeFox**, ultima versione stabile), poi subito **Magisk 31.1**.
+Guida completa: [docs/GUIDA.md](docs/GUIDA.md).
 
 ## Kernel
 
@@ -31,22 +35,42 @@ durante il flash e in `dmesg` subito dopo la riga del kernel.
 - gadget USB: HID, F_FS, ACM, seriale, NCM/ECM (attacchi HID, USB Arsenal)
 - Bluetooth HCI (UART/H4/RFCOMM/HIDP), `CONFIG_MODULES`, `SYSVIPC` per il chroot
 
+## Come ci siamo arrivati
+
+Il progetto è nato anni fa quasi per gioco, sperimentando il penetration testing su Android;
+da lì è nata la guida divulgativa di [Syskrack Lab](https://syskracklab.cc/guida-all-installazione-di-kali-nethunter-su-android/).
+Nel 2026, con Android 17 su `lavender`, il kernel della ROM non aveva più i driver NetHunter:
+da qui la ricostruzione sulla stessa base.
+
+Tappe principali: bootloop con clang 22 risolto usando `clang-r416183b`; conflitto di simboli
+`ath9k_htc`/`qca-wifi-host-cmn` risolto rinominando in `ath9k_hst_*`; banner in `dmesg`;
+packaging AnyKernel3; DTB byte-identici alla vanilla.
+
+Cronologia completa: [docs/STORIA.md](docs/STORIA.md).
+
+## Stato dei test
+
+- ✅ Boot del kernel, versione e banner corretti
+- ✅ Flash OrangeFox + Magisk 31.1
+- ✅ App NetHunter 2026.2 + chroot Kali full arm64
+- ✅ Attacco Bluetooth (non funzionava su Android precedenti)
+- ⏳ Monitor mode, injection, HID: da testare
+
 ## Note importanti
 
 - Il Wi-Fi **interno** non fa monitor mode: serve un adattatore USB OTG.
 - Injection solo con Atheros AR9271 (o RTL8812AU con driver esterno, non incluso).
 - Se ricompili: usa `clang-r416183b`. Con clang 22 il kernel va in bootloop immediato anche
-  nella variante senza NetHunter — è il motivo per cui questa release esiste con quella toolchain.
-- Testata su crDroid 13.1 (Android 17) per `lavender`. Non flashare su altri dispositivi.
+  nella variante senza NetHunter.
+- Testato su crDroid 13.1 (Android 17) per `lavender`. **Non flashare su altri dispositivi.**
 
-## Procedura verificata
+## Avvertenza legale
 
-1. backup di `boot`
-2. flash `kernel-lavender-nethunter-drhacker-r416.zip`
-3. flash Magisk
-4. riavvio: *Versione kernel* = `4.19.325-cip135-st19-nethunter-by-drhacker-0.17.3`
-5. app NetHunter 2026.2 + chroot Kali full arm64 + metapackage `kali-nethunter`
-6. adattatore AR9271 → `airmon-ng start wlan1` → `airodump-ng wlan1` → `aireplay-ng --test wlan1`
+Progetto a scopo **divulgativo, didattico e di studio**. Usa questi strumenti solo su
+dispositivi e reti tuoi o per cui hai **autorizzazione scritta**. L'autore non è responsabile
+di danni a dispositivi, dati o terzi, né di usi illeciti: il flash è a proprio rischio e
+può bloccare l'avvio (tieni un backup di `boot`). Software fornito "AS IS", senza garanzie.
+In Italia valgono gli artt. 615-ter e 617-quater c.p. e la normativa applicabile.
 
 ## Licenza
 
