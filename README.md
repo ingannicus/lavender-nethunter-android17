@@ -1,3 +1,5 @@
+<img width="1080" height="2340" alt="Screenshot_20261208-225506_Impostazioni" src="https://github.com/user-attachments/assets/3d539db9-df67-4ad2-973c-19cf91d235df" />
+<img width="1080" height="2340" alt="Screenshot_20261208-225239_crDroid Home" src="https://github.com/user-attachments/assets/3613a617-2412-4975-a758-471d79339fdf" />
 # Kernel NetHunter Android 17 per Xiaomi Redmi Note 7 (lavender)
 
 **Kernel Kali NetHunter per Android 17** — Xiaomi Redmi Note 7 / 7S (`lavender`, SDM660),
