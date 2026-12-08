@@ -124,13 +124,16 @@ Cosa serve, e dove sta già:
 - [x] **Configurazione e toolchain** → `configs/nethunter.config`, `clang-r416183b`.
 - [x] **Build riproducibile** → `scripts/build.sh`.
 - [x] **Tag `[GPL]` nel titolo del thread** + link ai sorgenti nel primo post.
-- [ ] **Archivio del sorgente come asset della release** (`kernel-lavender-nethunter-r416-source.tar.gz`,
-      tree già patchato): non strettamente obbligatorio se base+commit+patch restano online e
-      linkati, ma è la forma che un moderatore XDA accetta senza discussioni.
+- [x] **Archivio del sorgente come asset della release** (`kernel-lavender-nethunter-r416-source.tar.gz`,
+      234.233.885 B, sha256 `52f2f1a363b33eaba2e16abb0de215f310f0862d4c9f40a691271bbd67689cf6`):
+      tree già patchato + `patches/`, `configs/`, `anykernel/`, `scripts/` e `PROVENANCE.txt`.
+      Allegato alla v1.0.0, quindi la release resta autosufficiente anche se il repo crDroid o
+      il commit sparissero.
 
-Regola pratica: se il repo `crdroidandroid/android_kernel_xiaomi_sdm660` sparisse o il commit
-non fosse più raggiungibile, base+patch non sarebbero più ricostruibili. In quel caso l'asset
-con l'archivio del sorgente (o un mirror del tree) diventa obbligatorio.
+Regola pratica: se aggiorni il kernel, **rigenera l'archivio e ricaricalo nella stessa release**
+dello zip nuovo. Un asset di sorgente vecchio accanto a un binario nuovo è una violazione GPL:
+la corrispondenza tra i due si verifica confrontando `PROVENANCE.txt` (commit, patch, zip sha256)
+con il tree da cui hai compilato.
 
 ## 6. Dopo la pubblicazione
 

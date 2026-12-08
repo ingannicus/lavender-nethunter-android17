@@ -13,6 +13,10 @@ precedenti. Nessun kernel NetHunter per Android 17 è risultato pubblico nella r
 | File | Dimensioni | sha256 |
 |---|---|---|
 | `kernel-lavender-nethunter-drhacker-r416.zip` | 23.092.837 B | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
+| `kernel-lavender-nethunter-r416-source.tar.gz` | 234.233.885 B | `52f2f1a363b33eaba2e16abb0de215f310f0862d4c9f40a691271bbd67689cf6` |
+
+Il primo è lo zip da flashare. Il secondo è il **sorgente completo** (GPL-2.0): non serve per
+flashare, ma è ciò che rende la release conforme alla licenza.
 
 Flash da recovery (**OrangeFox**, ultima versione stabile), poi subito **Magisk 31.1**.
 Guida completa: [docs/GUIDA.md](docs/GUIDA.md).
@@ -75,8 +79,11 @@ In Italia valgono gli artt. 615-ter e 617-quater c.p. e la normativa applicabile
 ## Licenza e sorgenti (GPL-2.0)
 
 Kernel **GPL-2.0** (`GPL-2.0 WITH Linux-syscall-note`): il testo è in [LICENSE](LICENSE) e
-anche dentro lo zip. Il *corresponding source* è pubblico e completo:
+anche dentro lo zip. Il *corresponding source* è allegato a questa release
+(`kernel-lavender-nethunter-r416-source.tar.gz`) e corrisponde a:
 
+- **archivio**: tree già patchato + `patches/`, `configs/`, `anykernel/`, `scripts/` e
+  `PROVENANCE.txt` con commit, hash ed elenco dei file modificati
 - **base**: [`crdroidandroid/android_kernel_xiaomi_sdm660`](https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660),
   branch `17.0`, commit `b684c466c`
 - **modifiche**: le sole due patch in [`patches/`](patches/) — verificato sul tree di build che

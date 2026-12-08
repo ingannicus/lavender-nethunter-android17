@@ -114,11 +114,12 @@ Per quello serve un adattatore USB OTG. Dettagli e procedura completa in
 
 ## Download
 
-Lo zip è nelle [release](../../releases) di questo repo:
+I file sono nelle [release](../../releases) di questo repo:
 
 | File | Cosa è | sha256 |
 |---|---|---|
-| `kernel-lavender-nethunter-drhacker-r416.zip` | kernel NetHunter completo — **unico file pubblicato** | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
+| `kernel-lavender-nethunter-drhacker-r416.zip` | kernel NetHunter completo, da flashare | `4f0a11bec31db95d6e73c47d7a9cae13697d7554f45f30620974167a6b8c27ba` |
+| `kernel-lavender-nethunter-r416-source.tar.gz` | **sorgente completo (GPL-2.0)**: tree già patchato + patch + config + AnyKernel3 | `52f2f1a363b33eaba2e16abb0de215f310f0862d4c9f40a691271bbd67689cf6` |
 
 Verifica sempre l'hash dopo il download (`sha256sum -c SHA256SUMS`).
 
@@ -200,9 +201,9 @@ Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 - ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
 - ⏳ Monitor mode / injection / attacchi HID: da testare nella prossima sessione.
 
-> In release è pubblicato **solo lo zip da flashare**. Il sorgente non è un file separato da
-> scaricare: è il commit `b684c466c` del kernel crDroid **più le due patch** in `patches/`,
-> cioè esattamente ciò che ha prodotto questo binario — vedi
+> In release ci sono lo zip da flashare **e l'archivio del sorgente completo**
+> (`kernel-lavender-nethunter-r416-source.tar.gz`): il binario GPL è accompagnato dal
+> *corresponding source*, come richiede la licenza — vedi
 > [Conformità GPL-2.0](#conformità-gpl-20-sorgenti-e-ridistribuzione).
 
 ## Autore
@@ -257,6 +258,7 @@ il testo della licenza è anche dentro lo zip). Un binario GPL distribuito senza
 | Toolchain | AOSP `clang-r416183b` (clang 12.0.5), `LLVM=1 LLVM_IAS=1` |
 | Stringa di versione | `-nethunter-by-drhacker-0.17.3` (`LOCALVERSION`) |
 | Procedura completa | [`scripts/build.sh`](scripts/build.sh) |
+| **Archivio sorgente** (asset della release) | [`kernel-lavender-nethunter-r416-source.tar.gz`](https://github.com/ingannicus/lavender-nethunter-android17/releases/download/v1.0.0/kernel-lavender-nethunter-r416-source.tar.gz) — tree già patchato + `patches/`, `configs/`, `anykernel/`, `scripts/`, `PROVENANCE.txt` |
 
 **Verifica fatta sul tree che ha prodotto lo zip.** `git diff --name-only` restituisce 7 file
 (`ath9k/htc_drv_init.c`, `htc_drv_main.c`, `htc_drv_txrx.c`, `htc_hst.c`, `htc_hst.h`,
