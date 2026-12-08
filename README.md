@@ -200,15 +200,18 @@ Test effettuati su Redmi Note 7 (lavender) con crDroid 13.1 / Android 17:
 - ✅ **Attacco Bluetooth** (non funzionava sulle versioni Android precedenti): ora funzionante.
 - ⏳ Monitor mode / injection / attacchi HID: da testare nella prossima sessione.
 
-> In release è pubblicato **solo lo zip da flashare**. Nei prossimi giorni verrà pubblicata
-> la **release completa** (sorgente, patch, configurazione e build).
+> In release è pubblicato **solo lo zip da flashare**. Il sorgente non è un file separato da
+> scaricare: è il commit `b684c466c` del kernel crDroid **più le due patch** in `patches/`,
+> cioè esattamente ciò che ha prodotto questo binario — vedi
+> [Conformità GPL-2.0](#conformità-gpl-20-sorgenti-e-ridistribuzione).
 
 ## Autore
 
 Progetto realizzato da **Rocco DeGiacomo**.
 
-- GitHub: `ingannicus@gmail.com`
-- Repo: `lavender-nethunter-android17`
+- GitHub: [`ingannicus`](https://github.com/ingannicus)
+- Email: `ingannicus@gmail.com`
+- Repo: [`lavender-nethunter-android17`](https://github.com/ingannicus/lavender-nethunter-android17)
 
 ## Disclaimer legale
 
@@ -239,9 +242,45 @@ ove pertinente. L'utente è l'unico responsabile dell'uso che fa di questi strum
 - [Syskrack Lab](https://syskracklab.cc/) — guida divulgativa da cui è partito il progetto
 - toolchain AOSP `clang-r416183b`
 
-## Licenza
+## Conformità GPL-2.0 (sorgenti e ridistribuzione)
 
-Il kernel Linux è distribuito sotto **GPL-2.0** (vedi [`LICENSE`](LICENSE)). Questo repo
-contiene patch, configurazioni, script e il pacchetto AnyKernel3: il *corresponding source*
-completo è il fork del kernel crDroid al commit indicato in `scripts/build.sh`, con le patch
-di `patches/` applicate. Chi ridistribuisce gli zip deve mantenere disponibili sorgente e patch.
+Il kernel Linux è **GPL-2.0** (`GPL-2.0 WITH Linux-syscall-note`, vedi [`LICENSE`](LICENSE);
+il testo della licenza è anche dentro lo zip). Un binario GPL distribuito senza il
+*corresponding source* non è conforme: per questo tutto ciò che serve a ricostruire
+**esattamente** il kernel pubblicato è qui, in chiaro.
+
+| Elemento | Dove |
+|---|---|
+| Sorgente di base (non modificato) | [`crdroidandroid/android_kernel_xiaomi_sdm660`](https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660), branch `17.0`, commit `b684c466c` |
+| Tutte le modifiche al kernel | [`patches/0001`](patches/0001-ath9k-htc-rename-conflicting-symbols.patch), [`patches/0002`](patches/0002-banner-nethunter-by-drhacker.patch) |
+| Configurazione | `vendor/xiaomi/sdm660_defconfig` + `vendor/xiaomi/lavender.config` della ROM, più [`configs/nethunter.config`](configs/nethunter.config) |
+| Toolchain | AOSP `clang-r416183b` (clang 12.0.5), `LLVM=1 LLVM_IAS=1` |
+| Stringa di versione | `-nethunter-by-drhacker-0.17.3` (`LOCALVERSION`) |
+| Procedura completa | [`scripts/build.sh`](scripts/build.sh) |
+
+**Verifica fatta sul tree che ha prodotto lo zip.** `git diff --name-only` restituisce 7 file
+(`ath9k/htc_drv_init.c`, `htc_drv_main.c`, `htc_drv_txrx.c`, `htc_hst.c`, `htc_hst.h`,
+`wmi.c`, `init/main.c`) ed è esattamente l'elenco dei file toccati dalle due patch: non
+esiste alcuna modifica al kernel pubblicata solo come binario, nessun driver proprietario,
+nessuna patch tenuta privata.
+
+Ricostruzione manuale:
+
+```bash
+git clone -b 17.0 https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660
+git -C android_kernel_xiaomi_sdm660 checkout b684c466c
+git -C android_kernel_xiaomi_sdm660 apply ~/lavender-nethunter-android17/patches/*.patch
+# poi la defconfig della ROM + i frammenti in configs/, con clang-r416183b
+```
+
+In alternativa `./scripts/build.sh` fa tutto: scarica toolchain e sorgente, applica le patch,
+compila `Image.gz-dtb` e impacchetta con AnyKernel3.
+
+**Chi ridistribuisce lo zip** (forum, Telegram, sito) deve mantenere questo repo pubblico e
+linkato: è così che la GPL viene rispettata. Se modifichi il kernel, aggiungi una patch
+(`git diff > patches/0003-....patch`) e aggiorna questo elenco: mai distribuire una build con
+modifiche non pubblicate.
+
+> **Se pubblichi la release su XDA-Developers**, metti `[GPL]` nel titolo del thread e linka
+> questa sezione insieme al sorgente: è la convenzione con cui XDA distingue le release
+> conformi, e senza sorgenti completi un kernel compilato viene trattato come *warez*.

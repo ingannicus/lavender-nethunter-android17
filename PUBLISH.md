@@ -109,6 +109,29 @@ Nel README la sezione *Licenza* spiega questo meccanismo. Se modifichi il kernel
 patch, **genera una patch nuova** (`git diff > patches/0003-....patch`) e aggiorna il README:
 mai distribuire zip con modifiche non pubblicate.
 
+### 5-bis. Checklist per XDA
+
+Se pubblichi il kernel su XDA-Developers, la regola del forum è esplicita: *materiali derivati
+da GPL senza i sorgenti completi usati per compilare sono trattati come warez* (regole 6 e 9).
+Cosa serve, e dove sta già:
+
+- [x] **Kernel GPL-2.0** con testo della licenza nel repo e nello zip → `LICENSE`, incluso in
+      `anykernel/` quindi dentro ogni zip generato.
+- [x] **Sorgente di base identificabile** → repo crDroid, branch `17.0`, commit `b684c466c`
+      (`scripts/build.sh`, README sezione *Conformità GPL-2.0*).
+- [x] **Tutte le modifiche pubblicate** → `patches/` (2 patch, verificato che coprano l'intero
+      `git diff` del tree di build).
+- [x] **Configurazione e toolchain** → `configs/nethunter.config`, `clang-r416183b`.
+- [x] **Build riproducibile** → `scripts/build.sh`.
+- [x] **Tag `[GPL]` nel titolo del thread** + link ai sorgenti nel primo post.
+- [ ] **Archivio del sorgente come asset della release** (`kernel-lavender-nethunter-r416-source.tar.gz`,
+      tree già patchato): non strettamente obbligatorio se base+commit+patch restano online e
+      linkati, ma è la forma che un moderatore XDA accetta senza discussioni.
+
+Regola pratica: se il repo `crdroidandroid/android_kernel_xiaomi_sdm660` sparisse o il commit
+non fosse più raggiungibile, base+patch non sarebbero più ricostruibili. In quel caso l'asset
+con l'archivio del sorgente (o un mirror del tree) diventa obbligatorio.
+
 ## 6. Dopo la pubblicazione
 
 - sostituisci i link `kernel-nethunter-lavender-77t4ww-preview.freebuff.site` nel README con

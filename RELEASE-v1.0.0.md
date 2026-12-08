@@ -72,7 +72,20 @@ di danni a dispositivi, dati o terzi, né di usi illeciti: il flash è a proprio
 può bloccare l'avvio (tieni un backup di `boot`). Software fornito "AS IS", senza garanzie.
 In Italia valgono gli artt. 615-ter e 617-quater c.p. e la normativa applicabile.
 
-## Licenza
+## Licenza e sorgenti (GPL-2.0)
 
-Kernel GPL-2.0. Sorgente: fork crDroid al commit indicato in `scripts/build.sh` + le patch in
-`patches/`. Vedi [LICENSE](LICENSE).
+Kernel **GPL-2.0** (`GPL-2.0 WITH Linux-syscall-note`): il testo è in [LICENSE](LICENSE) e
+anche dentro lo zip. Il *corresponding source* è pubblico e completo:
+
+- **base**: [`crdroidandroid/android_kernel_xiaomi_sdm660`](https://github.com/crdroidandroid/android_kernel_xiaomi_sdm660),
+  branch `17.0`, commit `b684c466c`
+- **modifiche**: le sole due patch in [`patches/`](patches/) — verificato sul tree di build che
+  siano *tutte* le modifiche al kernel (7 file: ath9k `htc_drv_init.c`, `htc_drv_main.c`,
+  `htc_drv_txrx.c`, `htc_hst.c`, `htc_hst.h`, `wmi.c`, più `init/main.c`)
+- **configurazione**: defconfig della ROM + [`configs/nethunter.config`](configs/nethunter.config)
+- **toolchain**: AOSP `clang-r416183b` (clang 12.0.5), `LLVM=1 LLVM_IAS=1`
+- **ricostruzione automatica**: [`scripts/build.sh`](scripts/build.sh)
+
+Nessuna modifica al kernel esiste solo come binario. Chi ridistribuisce questo zip deve
+mantenere disponibili sorgente e patch (GPL-2.0). Se ripubblichi la release su XDA, usa il tag
+`[GPL]` nel titolo del thread e linka questa sezione.
