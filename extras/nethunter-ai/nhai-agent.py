@@ -156,18 +156,32 @@ IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 HOST_RE = re.compile(r"\b(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,24}\b", re.I)
 
 
+def primo_disponibile(candidati):
+    """Il primo comando della lista che si puo eseguire su questo telefono."""
+    for c in candidati:
+        ok, _motivo = verifica(c)
+        if ok:
+            return c
+    return ""
+
+
 def piano_locale(testo):
     """Comandi costruiti dalla richiesta, per quando il modello non ne da."""
     testo = testo or ""
     m = IP_RE.search(testo)
     if m:
         t = m.group(0)
-        return (["nmap -F " + t],
-                "Controllo le porte piu comuni di %s." % t)
+        c = primo_disponibile(["nmap -F " + t,
+                               "nc -zv -w 2 " + t + " 1-1024",
+                               "curl -sS -m 3 http://" + t])
+        if c:
+            return ([c], "Controllo le porte piu comuni di %s." % t)
     m = HOST_RE.search(testo)
     if m:
         h = m.group(0)
-        return (["dig " + h], "Chiedo al DNS i record di %s." % h)
+        c = primo_disponibile(["dig " + h, "host " + h, "nslookup " + h])
+        if c:
+            return ([c], "Chiedo al DNS i record di %s." % h)
     return [], ""
 
 
