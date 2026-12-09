@@ -1,0 +1,48 @@
+#!/bin/sh
+# kali-model.sh - installa il modello AI locale dentro il chroot Kali.
+# Una riga sola, nel terminale NetHunter (che e gia root):
+#   curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-model.sh | sh
+#
+# Scarica nh-ai-serve e setup-local-model.sh, poi lancia l'installazione:
+# dipendenze apt, compilazione di llama.cpp, download del modello, avvio.
+#
+# Profilo piccolo (0,5B, circa 400 MB) per telefoni da 3 GB di RAM:
+#   NH_AI_PROFILE=small curl -sL <indirizzo> | sh
+# Profilo normale (1,5B, circa 1 GB):  NH_AI_PROFILE=instruct
+set -eu
+
+BASE="https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai"
+BIN="${NHAI_BIN:-/usr/local/bin}"
+PROFILE="${NH_AI_PROFILE:-small}"
+
+[ "$(id -u)" = "0" ] || { echo "ERRORE: serve root. Usa il terminale NetHunter (icona #)."; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo "ERRORE: manca curl. Prova: apt install -y curl"; exit 1; }
+mkdir -p "$BIN"
+
+echo "1/3 scarico gli script in $BIN"
+curl -fsSL "$BASE/nh-ai-serve" -o "$BIN/nh-ai-serve" || { echo "ERRORE: download di nh-ai-serve fallito"; exit 1; }
+curl -fsSL "$BASE/setup-local-model.sh" -o "$BIN/setup-local-model.sh" || { echo "ERRORE: download di setup-local-model.sh fallito"; exit 1; }
+chmod 755 "$BIN/nh-ai-serve" "$BIN/setup-local-model.sh"
+
+echo "2/3 controllo l'ambiente (non modifico niente)"
+"$BIN/setup-local-model.sh" --check || {
+    echo ""
+    echo "Mancano dei comandi. Installa cosi e riprova:"
+    echo "  apt update && apt install -y git cmake build-essential curl python3 ca-certificates"
+    exit 1
+}
+
+echo "3/3 installo. Profilo: $PROFILE. Ci vuole tempo: 20-60 minuti."
+echo "    Tieni il telefono in carica e lo schermo acceso."
+echo ""
+NH_AI_PROFILE="$PROFILE" HOME=/root "$BIN/setup-local-model.sh" || {
+    echo ""
+    echo "Installazione non riuscita. Ultime righe del log del server:"
+    tail -n 15 /tmp/nethunter_ai/server.log 2>/dev/null || echo "(nessun log)"
+    exit 1
+}
+
+echo ""
+echo "Fatto. Prova cosi:"
+echo "  nh-ai-serve status"
+echo "  poi nella pagina http://127.0.0.1:8099 chiedi un piano."

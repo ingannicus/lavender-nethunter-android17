@@ -50,6 +50,24 @@ curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android
 `/usr/local/bin`, controlla il file e avvia la pagina. Non devi salvare niente sul telefono.
 Alla fine apri `http://127.0.0.1:8099` nel browser.
 
+### Il modello locale (serve per il testo libero)
+
+La pagina funziona anche senza modello (comandi rapidi). Per l'AI serve `llama.cpp` e un
+modello sul telefono. Una riga, nel terminale NetHunter:
+
+```bash
+curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-model.sh | sh
+```
+
+Installa `nh-ai-serve` e `setup-local-model.sh`, mette le dipendenze, compila `llama-server`,
+scarica il modello e lo avvia su `127.0.0.1:8080`. Profilo predefinito: **small**
+(Qwen2.5 0,5B, circa 400 MB), per telefoni da 3 GB di RAM. Per il modello da 1,5B (circa 1 GB)
+usa `NH_AI_PROFILE=instruct` davanti a `sh`.
+
+Tempi: la compilazione su SDM660 va da 20 a 60 minuti. Serve almeno 3 GB liberi in `/opt`.
+Se il modello non risponde (`errno 111`), non è avviato: `nh-ai-serve start`, poi
+`nh-ai-serve status`.
+
 ### A mano, dal terminale NetHunter (modo sicuro)
 
 ```bash

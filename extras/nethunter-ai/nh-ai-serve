@@ -1,0 +1,52 @@
+#!/bin/bash
+# nh-ai-serve — avvia/ferma llama-server per NetHunter_Ai (solo 127.0.0.1).
+set -u
+
+MODEL_DIR="${NH_AI_MODEL_DIR:-/opt/nethunter-ai/models}"
+# default: lo stesso file scelto da setup-local-model.sh
+MODEL="${NH_AI_MODEL_PATH:-}"
+if [ -z "$MODEL" ] && [ -s "$MODEL_DIR/.current" ]; then
+    MODEL="$MODEL_DIR/$(cat "$MODEL_DIR/.current")"
+fi
+[ -n "$MODEL" ] || MODEL="$MODEL_DIR/Qwen2.5-1.5B-Instruct-Q4_0.gguf"
+BIN="${NH_AI_LLAMA_SERVER:-/usr/local/bin/llama-server}"
+PORT="${NH_AI_LOCAL_PORT:-8080}"
+# SDM660: 4 core grandi (A73) sono i core 4-7; gli altri sono lenti
+THREADS="${NH_AI_THREADS:-4}"
+CPUS="${NH_AI_CPUS:-4-7}"
+CTX="${NH_AI_CTX:-2048}"
+LOG="/tmp/nethunter_ai/server.log"
+mkdir -p "$(dirname "$LOG")"
+
+running() { pgrep -f "$BIN .*$MODEL" >/dev/null 2>&1; }
+
+case "${1:-start}" in
+    start)
+        [ -x "$BIN" ] || { echo "manca $BIN: lancia setup-local-model.sh" >&2; exit 127; }
+        [ -f "$MODEL" ] || { echo "manca il modello $MODEL: lancia setup-local-model.sh" >&2; exit 127; }
+        if running; then exit 0; fi
+        CMD=("$BIN" -m "$MODEL" --host 127.0.0.1 --port "$PORT" \
+            -c "$CTX" -t "$THREADS" --no-warmup)
+        command -v taskset >/dev/null 2>&1 && CMD=(taskset -c "$CPUS" "${CMD[@]}")
+        nohup "${CMD[@]}" > "$LOG" 2>&1 &
+        for _ in $(seq 1 90); do
+            curl -sf -m 1 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && exit 0
+            sleep 1
+        done
+        echo "server non pronto dopo 90 s; ultime righe di $LOG:" >&2
+        tail -n 5 "$LOG" >&2
+        exit 1
+        ;;
+    stop)
+        pkill -f "$BIN .*$MODEL" 2>/dev/null && echo "fermato" || echo "non era attivo"
+        ;;
+    status)
+        if curl -sf -m 1 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
+            echo "attivo su 127.0.0.1:$PORT (modello: $(basename "$MODEL"))"
+        else
+            echo "spento"
+        fi
+        ;;
+    *)
+        echo "Uso: nh-ai-serve <start|stop|status>" >&2; exit 2 ;;
+esac
