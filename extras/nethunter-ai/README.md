@@ -43,7 +43,7 @@ In tutti i casi l'app non deve essere nella **DenyList** (Impostazioni → *Conf
 Apri il **terminale NetHunter** (icona `#`, è già root) e incolla questa riga:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-setup.sh | sh
+curl -fsSL -o /tmp/k.sh https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-setup.sh && sh /tmp/k.sh || echo "download fallito: controlla la rete"
 ```
 
 `kali-setup.sh` è autocontenuto: scrive `nhai-agent.py` e il comando `nhagent` in
@@ -56,7 +56,7 @@ La pagina funziona anche senza modello (comandi rapidi). Per l'AI serve `llama.c
 modello sul telefono. Una riga, nel terminale NetHunter:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-model.sh | sh
+curl -fsSL -o /tmp/k.sh https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-model.sh && sh /tmp/k.sh || echo "download fallito: controlla la rete"
 ```
 
 Installa `nh-ai-serve` e `setup-local-model.sh`, mette le dipendenze, compila `llama-server`,
