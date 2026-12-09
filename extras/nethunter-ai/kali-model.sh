@@ -25,7 +25,8 @@ curl -fsSL "$BASE/setup-local-model.sh" -o "$BIN/setup-local-model.sh" || { echo
 chmod 755 "$BIN/nh-ai-serve" "$BIN/setup-local-model.sh"
 
 echo "2/3 controllo l'ambiente"
-if ! "$BIN/setup-local-model.sh" --check 2>&1 | tee /tmp/nhai-check.log; then
+if ! "$BIN/setup-local-model.sh" --check >/tmp/nhai-check.log 2>&1; then
+    cat /tmp/nhai-check.log
     echo ""
     echo "2b/3 installo i comandi mancanti con apt"
     export DEBIAN_FRONTEND=noninteractive
