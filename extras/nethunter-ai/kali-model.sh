@@ -44,6 +44,27 @@ fi
 echo "3/3 installo. Profilo: $PROFILE. Ci vuole tempo: 20-60 minuti."
 echo "    Tieni il telefono in carica e lo schermo acceso."
 echo ""
+
+# ogni minuto una riga con il tempo passato e i megabyte scaricati
+(
+    min=0
+    while true; do
+        sleep 60
+        min=$((min + 1))
+        PART=$(ls /opt/nethunter-ai/models/*.part 2>/dev/null | head -1)
+        FULL=$(ls /opt/nethunter-ai/models/*.gguf 2>/dev/null | head -1)
+        if [ -n "$PART" ] && [ -f "$PART" ]; then
+            echo "   [$min min] scaricato: $(du -h "$PART" | cut -f1)"
+        elif [ -n "$FULL" ] && [ -f "$FULL" ]; then
+            echo "   [$min min] modello sul telefono: $(du -h "$FULL" | cut -f1). Sto compilando o avviando."
+        else
+            echo "   [$min min] lavoro in corso (dipendenze o compilazione di llama.cpp)"
+        fi
+    done
+) &
+MON=$!
+trap 'kill $MON 2>/dev/null' EXIT INT TERM
+
 NH_AI_PROFILE="$PROFILE" HOME=/root "$BIN/setup-local-model.sh" || {
     echo ""
     echo "Installazione non riuscita. Ultime righe del log del server:"

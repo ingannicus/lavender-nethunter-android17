@@ -125,7 +125,13 @@ if [ -s "$MODEL_DIR/$MODEL_NAME" ]; then
     say "   già presente, salto il download"
 else
     [ "$NET" = 1 ] || fail "serve la rete per scaricare il modello"
-    curl -L --retry 3 --retry-delay 2 -C - -o "$MODEL_DIR/$MODEL_NAME.part" "$MODEL_URL" \
+    say "   quantita: circa 400 MB (0,5B) oppure 1 GB (1,5B)"
+    if [ -f "$MODEL_DIR/$MODEL_NAME.part" ]; then
+        say "   riprendo da: $(du -h "$MODEL_DIR/$MODEL_NAME.part" | cut -f1) gia scaricati"
+    fi
+    say "   barra: percentuale, megabyte, velocita e tempo che manca"
+    curl -L --progress-bar --retry 3 --retry-delay 2 -C - \
+        -o "$MODEL_DIR/$MODEL_NAME.part" "$MODEL_URL" \
         || fail "download fallito: controlla rete e spazio in $MODEL_DIR"
     mv "$MODEL_DIR/$MODEL_NAME.part" "$MODEL_DIR/$MODEL_NAME"
 fi
