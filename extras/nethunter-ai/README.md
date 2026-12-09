@@ -14,7 +14,8 @@ Non tocca il kernel: tutto vive nel chroot `/data/local/nhsystem/kali-*`. Si rim
 | `nhai-agent.py` | chroot, `/usr/local/bin` | pagina web locale (porta 8099) + `/api/ask` + `/api/run` |
 | `nhagent` | chroot | avvia, ferma o controlla l'agente (`start`, `stop`, `status`) |
 | `install-nhai.sh` | telefono | installa l'agente in tutti i chroot Kali |
-| app `NH-AI-Master` | telefono | 5 tasti: installa, avvia, apri pagina, stato, rimuovi — **in prova, non pubblicata** |
+| `nhai-install.sh` | telefono | installazione completa in un comando (modello + agente + modulo Magisk auto-start) |
+| app `drhacker AI` | telefono | tasti: copia comando, installa, scegli AI, avvia, apri pagina, stato — firmata `CN=drhacker` |
 | `llama-server` | chroot, porta 8080 | modello locale (llama.cpp, Qwen2.5 1.5B o 0.5B) |
 
 Flusso: l'app copia l'agente nel chroot, avvia il modello e l'agente, poi apre la pagina

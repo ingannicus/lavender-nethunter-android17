@@ -40,7 +40,7 @@ ALLOW = {x.strip() for x in os.environ.get("NH_AGENT_ALLOW", DEFAULT_ALLOW).spli
 
 BLOCK = [";", "&&", "||", "|", "&", "`", "$(", ">", "<", "\n", "\r"]
 
-SYSTEM = """Sei NH-AI Master, assistente di pentest su Kali NetHunter (telefono Android).
+SYSTEM = """Sei drhacker AI, assistente di pentest di drhacker su Kali NetHunter (telefono Android).
 Rispondi SOLO con un oggetto JSON, niente testo fuori dal JSON:
 {"spiegazione": "1-3 frasi semplici in italiano", "comandi": ["comando"], "pericolo": "basso"}
 Regole:
@@ -235,7 +235,7 @@ HTML = """<!DOCTYPE html>
 <html lang="it"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NH-AI Master</title>
+<title>drhacker AI</title>
 <style>
 :root{--bg:#0e1116;--fg:#e6edf3;--dim:#8b98a5;--card:#161b22;--line:#26303a;--ok:#3fb950;--bad:#f85149;--acc:#2f81f7}
 *{box-sizing:border-box}
@@ -257,8 +257,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f14;border:1px sol
 .ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}
 #sp{font-size:16px;margin:6px 0 10px}
 </style></head><body>
-<h1>NH-AI Master</h1>
-<div class="sub">Assistente di pentest locale · tutto sul telefono</div>
+<h1>drhacker AI</h1>
+<div class="sub">Assistente di pentest di drhacker · tutto sul telefono</div>
 
 <div class="card">
   <div class="tag">Cosa devo fare</div>
@@ -446,7 +446,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     srv = ThreadingHTTPServer((BIND, PORT), Handler)
-    print("NH-AI Master %s su http://%s:%d" % (VERSION, BIND, PORT))
+    print("drhacker AI %s su http://%s:%d" % (VERSION, BIND, PORT))
     print("Modello: %s" % chat_url())
     print("Programmi ammessi: %d" % len(ALLOW))
     try:
