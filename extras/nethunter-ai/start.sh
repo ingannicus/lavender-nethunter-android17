@@ -46,7 +46,7 @@ entra "nhagent start" || exit 1
 # aspetta che la pagina risponda (max 15 s)
 i=0
 while [ "$i" -lt 15 ]; do
-    if curl -s -m 2 http://127.0.0.1:8099/api/ping >/dev/null 2>&1; then
+    if entra "curl -s -m 2 http://127.0.0.1:8099/api/ping >/dev/null 2>&1"; then
         echo "pagina: attiva su http://127.0.0.1:8099"
         exit 0
     fi
