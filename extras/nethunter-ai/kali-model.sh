@@ -24,13 +24,21 @@ curl -fsSL "$BASE/nh-ai-serve" -o "$BIN/nh-ai-serve" || { echo "ERRORE: download
 curl -fsSL "$BASE/setup-local-model.sh" -o "$BIN/setup-local-model.sh" || { echo "ERRORE: download di setup-local-model.sh fallito"; exit 1; }
 chmod 755 "$BIN/nh-ai-serve" "$BIN/setup-local-model.sh"
 
-echo "2/3 controllo l'ambiente (non modifico niente)"
-"$BIN/setup-local-model.sh" --check || {
+echo "2/3 controllo l'ambiente"
+if ! "$BIN/setup-local-model.sh" --check 2>&1 | tee /tmp/nhai-check.log; then
     echo ""
-    echo "Mancano dei comandi. Installa cosi e riprova:"
-    echo "  apt update && apt install -y git cmake build-essential curl python3 ca-certificates"
-    exit 1
-}
+    echo "2b/3 installo i comandi mancanti con apt"
+    export DEBIAN_FRONTEND=noninteractive
+    if apt-get update -qq >/dev/null 2>&1 &&
+       apt-get install -y -qq git cmake build-essential curl python3 ca-certificates >/dev/null 2>&1; then
+        "$BIN/setup-local-model.sh" --check || {
+            echo "ERRORE: manca ancora qualcosa (vedi sopra)."; exit 1; }
+    else
+        echo "ERRORE: apt non riesce a installare. Prova a mano:"
+        echo "  apt update && apt install -y git cmake build-essential curl python3 ca-certificates"
+        exit 1
+    fi
+fi
 
 echo "3/3 installo. Profilo: $PROFILE. Ci vuole tempo: 20-60 minuti."
 echo "    Tieni il telefono in carica e lo schermo acceso."
