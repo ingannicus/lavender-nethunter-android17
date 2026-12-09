@@ -11,17 +11,35 @@
 # Profilo normale (1,5B, circa 1 GB):  NH_AI_PROFILE=instruct
 set -eu
 
-BASE="https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai"
+BASE_RAW="https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai"
+BASE_CDN="https://cdn.jsdelivr.net/gh/ingannicus/lavender-nethunter-android17@main/extras/nethunter-ai"
 BIN="${NHAI_BIN:-/usr/local/bin}"
 PROFILE="${NH_AI_PROFILE:-small}"
+
+# scarica un file da raw o dal CDN; rifiuta le risposte troppo piccole (pagine di errore)
+scarica() {
+    nome="$1"
+    dest="$2"
+    for base in "$BASE_RAW" "$BASE_CDN"; do
+        if curl -fsSL -o "$dest" "$base/$nome" 2>/dev/null; then
+            dim=$(wc -c < "$dest" 2>/dev/null || echo 0)
+            if [ "$dim" -gt 500 ]; then
+                echo "   $nome: $dim byte"
+                return 0
+            fi
+        fi
+    done
+    echo "ERRORE: non riesco a scaricare $nome (raw e CDN hanno risposto male)" >&2
+    return 1
+}
 
 [ "$(id -u)" = "0" ] || { echo "ERRORE: serve root. Usa il terminale NetHunter (icona #)."; exit 1; }
 command -v curl >/dev/null 2>&1 || { echo "ERRORE: manca curl. Prova: apt install -y curl"; exit 1; }
 mkdir -p "$BIN"
 
 echo "1/3 scarico gli script in $BIN"
-curl -fsSL "$BASE/nh-ai-serve" -o "$BIN/nh-ai-serve" || { echo "ERRORE: download di nh-ai-serve fallito"; exit 1; }
-curl -fsSL "$BASE/setup-local-model.sh" -o "$BIN/setup-local-model.sh" || { echo "ERRORE: download di setup-local-model.sh fallito"; exit 1; }
+scarica nh-ai-serve "$BIN/nh-ai-serve" || exit 1
+scarica setup-local-model.sh "$BIN/setup-local-model.sh" || exit 1
 chmod 755 "$BIN/nh-ai-serve" "$BIN/setup-local-model.sh"
 
 echo "2/3 controllo l'ambiente"
