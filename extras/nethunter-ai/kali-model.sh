@@ -16,6 +16,27 @@ BASE_CDN="https://cdn.jsdelivr.net/gh/ingannicus/lavender-nethunter-android17@ma
 BIN="${NHAI_BIN:-/usr/local/bin}"
 PROFILE="${NH_AI_PROFILE:-small}"
 
+# cmake gia compilato: serve quando apt e rotto (pacchetti a meta)
+installa_cmake() {
+    case "$(uname -m)" in
+        aarch64|arm64) arch=linux-aarch64 ;;
+        armv7l|armhf)  arch=linux-armv7l ;;
+        x86_64)        arch=linux-x86_64 ;;
+        *) echo "ERRORE: architettura non supportata: $(uname -m)"; return 1 ;;
+    esac
+    ver=3.31.6
+    url="https://github.com/Kitware/CMake/releases/download/v$ver/cmake-$ver-$arch.tar.gz"
+    echo "   scarico cmake $ver ($arch, circa 50 MB)"
+    curl -fL --progress-bar -o /tmp/cmake.tar.gz "$url" || {
+        echo "ERRORE: download di cmake fallito"; return 1; }
+    rm -rf /opt/cmake && mkdir -p /opt/cmake
+    tar -xzf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1 || {
+        echo "ERRORE: non riesco a scompattare cmake"; return 1; }
+    install -m 755 /opt/cmake/bin/cmake /usr/local/bin/cmake || return 1
+    [ -x /opt/cmake/bin/ctest ] && install -m 755 /opt/cmake/bin/ctest /usr/local/bin/ctest
+    echo "   cmake pronto: $(cmake --version | head -1)"
+}
+
 # scarica un file da raw o dal CDN; rifiuta le risposte troppo piccole (pagine di errore)
 scarica() {
     nome="$1"
@@ -65,12 +86,20 @@ if ! "$BIN/setup-local-model.sh" --check >/tmp/nhai-check.log 2>&1; then
         "$BIN/setup-local-model.sh" --check || {
             echo "ERRORE: manca ancora qualcosa (vedi sopra)."; exit 1; }
     else
-        echo "ERRORE: apt non riesce a installare. Ultime righe di apt:"
-        tail -n 12 /tmp/nhai-apt.log
-        echo ""
-        echo "Log completo: /tmp/nhai-apt.log"
-        exit 1
+        echo "   apt non riesce (pacchetti a meta). Ultime righe:"
+        tail -n 4 /tmp/nhai-apt.log | sed 's/^/     /'
+        echo "   passo a cmake gia compilato, senza apt"
+        if ! command -v cmake >/dev/null 2>&1; then
+            installa_cmake || { echo "ERRORE: non riesco a preparare cmake."; exit 1; }
+        fi
+        "$BIN/setup-local-model.sh" --check || { echo "ERRORE: vedi sopra."; exit 1; }
     fi
+fi
+
+# se manca ancora cmake (per esempio apt non ha potuto installarlo)
+if ! command -v cmake >/dev/null 2>&1; then
+    echo "2c/3 manca cmake: lo scarico gia compilato"
+    installa_cmake || exit 1
 fi
 
 echo "3/3 installo. Profilo: $PROFILE. Ci vuole tempo: 20-60 minuti."

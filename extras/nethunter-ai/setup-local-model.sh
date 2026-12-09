@@ -94,19 +94,27 @@ fi
 [ "$(id -u)" -eq 0 ] || fail "serve root: lancia con sudo, oppure come root nel chroot"
 have apt-get || fail "apt-get non trovato: questo script gira nel chroot Kali, non su Android"
 
-if [ -n "$MISSING" ] || [ "$BUILT" = 0 ]; then
+if [ -n "$MISSING" ]; then
     say "== 1/4 installo le dipendenze (apt)"
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq || fail "apt-get update fallito: manca la rete? controlla 'ping -c1 http.kali.org' e /etc/resolv.conf"
-    if ! apt-get install -y git cmake make gcc g++ python3 curl; then
+    MISSING_OK=0
+    if apt-get install -y git cmake make gcc g++ python3 curl; then
+        MISSING_OK=1
+    else
         # se i repository non hanno Kali, lo aggiungo e riprovo una volta
         if ! grep -qs 'kali-rolling' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; then
             say "   aggiungo il repository Kali ufficiale e riprovo"
             echo "deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware" >> /etc/apt/sources.list
             apt-get update -qq || true
-            apt-get install -y git cmake make gcc g++ python3 curl && : || fail "apt-get install fallito: libera spazio o ripara apt ('apt --fix-broken install')"
-        else
-            fail "apt-get install fallito: libera spazio o ripara apt ('apt --fix-broken install')"
+            apt-get install -y git cmake make gcc g++ python3 curl && MISSING_OK=1
+        fi
+        # se ora i comandi ci sono tutti, vado avanti lo stesso
+        if [ "$MISSING_OK" = 0 ]; then
+            MISSING=""
+            for c in curl git cmake make cc python3; do have "$c" || MISSING="$MISSING $c"; done
+            [ -z "$MISSING" ] || fail "apt-get install fallito (mancano:$MISSING): libera spazio o ripara apt ('apt --fix-broken install')"
+            say "   apt non ha installato, ma i comandi ci sono: continuo"
         fi
     fi
     # i certificati servono solo per https: se non li trova, continuo
