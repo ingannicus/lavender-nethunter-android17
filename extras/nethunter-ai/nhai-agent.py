@@ -152,6 +152,25 @@ def esegui(cmd):
     return {"cmd": cmd, "ok": esito, "out": out, "sec": sec}
 
 
+IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+HOST_RE = re.compile(r"\b(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,24}\b", re.I)
+
+
+def piano_locale(testo):
+    """Comandi costruiti dalla richiesta, per quando il modello non ne da."""
+    testo = testo or ""
+    m = IP_RE.search(testo)
+    if m:
+        t = m.group(0)
+        return (["nmap -F " + t],
+                "Controllo le porte piu comuni di %s." % t)
+    m = HOST_RE.search(testo)
+    if m:
+        h = m.group(0)
+        return (["dig " + h], "Chiedo al DNS i record di %s." % h)
+    return [], ""
+
+
 def leggi_risposta(raw):
     """Estrae spiegazione e comandi dalla risposta del modello."""
     testo = (raw or "").strip()
@@ -383,6 +402,15 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"errore": "Errore del modello: " + str(e)})
                 return
             sp, comandi, scartati, pericolo = leggi_risposta(raw)
+            if not comandi:
+                # il modello piccolo spesso risponde a parole: provo una regola locale
+                loc, sp_loc = piano_locale(testo)
+                for c in loc:
+                    ok, _motivo = verifica(c)
+                    if ok:
+                        comandi.append(c)
+                if comandi:
+                    sp = sp_loc + " Piano dalla regola locale, non dal modello."
             log("ai", sp)
             self._json({"spiegazione": sp, "comandi": comandi,
                         "scartati": scartati, "pericolo": pericolo})
