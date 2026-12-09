@@ -32,9 +32,11 @@ Quando ci sarà: copi l'APK sul telefono, dai il permesso "installa app sconosci
 **1. Installa nel chroot**, poi **2. Avvia modello e pagina**. La pagina si apre dentro l'app.
 Il modello serve solo per il testo: la pagina funziona anche senza, con i comandi rapidi.
 
-Serve root. Magisk deve avere **Accesso superuser** su "App e ADB": se è su "Disattivato",
-`su` risponde "Permission denied" e non mostra nessuna richiesta. Controlla anche che
-l'app non sia nella DenyList.
+Serve root. Da **Magisk 31.1 la richiesta di root non compare più**: il permesso si dà prima,
+a mano. Apri Magisk → scheda **Superuser** (barra in basso) → **+** (*Concedi Superuser*) →
+metti la spunta all'app. Per `su` da `adb shell` o dal terminale, concedi la voce **Shell**.
+Con Magisk 30.7 o precedente invece: Impostazioni → **Accesso superuser** → *App e ADB*.
+In tutti i casi l'app non deve essere nella **DenyList** (Impostazioni → *Configure DenyList*).
 
 ### A mano, dal terminale NetHunter (modo sicuro)
 
