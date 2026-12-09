@@ -38,6 +38,18 @@ metti la spunta all'app. Per `su` da `adb shell` o dal terminale, concedi la voc
 Con Magisk 30.7 o precedente invece: Impostazioni → **Accesso superuser** → *App e ADB*.
 In tutti i casi l'app non deve essere nella **DenyList** (Impostazioni → *Configure DenyList*).
 
+### Il modo più breve: un comando solo
+
+Apri il **terminale NetHunter** (icona `#`, è già root) e incolla questa riga:
+
+```bash
+curl -sL https://raw.githubusercontent.com/ingannicus/lavender-nethunter-android17/main/extras/nethunter-ai/kali-setup.sh | sh
+```
+
+`kali-setup.sh` è autocontenuto: scrive `nhai-agent.py` e il comando `nhagent` in
+`/usr/local/bin`, controlla il file e avvia la pagina. Non devi salvare niente sul telefono.
+Alla fine apri `http://127.0.0.1:8099` nel browser.
+
 ### A mano, dal terminale NetHunter (modo sicuro)
 
 ```bash
