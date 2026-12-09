@@ -40,8 +40,8 @@ Bluetooth HCI e supporto moduli.
 ## Assistente AI locale (extra)
 
 In [`extras/nethunter-ai/`](extras/nethunter-ai/) c'è **AI Master**: un'assistente che guida
-il pentest dentro il chroot Kali e esegue i comandi che approvi, con un'app Android
-(`NH-AI-Master.apk`) per installarla e avviarla dal telefono. Il modello gira sul telefono e
+il pentest dentro il chroot Kali e esegue i comandi che approvi, con un'app Android (ancora
+in prova, non pubblicata) per installarla e avviarla dal telefono. Il modello gira sul telefono e
 l'agente ascolta solo su `127.0.0.1`: nessun dato esce dal dispositivo. Non tocca il kernel e
 si rimuove senza formattare. Dettagli e limiti nel [README dell'extra](extras/nethunter-ai/README.md).
 

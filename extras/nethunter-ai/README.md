@@ -14,7 +14,7 @@ Non tocca il kernel: tutto vive nel chroot `/data/local/nhsystem/kali-*`. Si rim
 | `nhai-agent.py` | chroot, `/usr/local/bin` | pagina web locale (porta 8099) + `/api/ask` + `/api/run` |
 | `nhagent` | chroot | avvia, ferma o controlla l'agente (`start`, `stop`, `status`) |
 | `install-nhai.sh` | telefono | installa l'agente in tutti i chroot Kali |
-| `apk/NH-AI-Master.apk` | telefono | app con 5 tasti: installa, avvia, apri pagina, stato, rimuovi |
+| app `NH-AI-Master` | telefono | 5 tasti: installa, avvia, apri pagina, stato, rimuovi — **in prova, non pubblicata** |
 | `llama-server` | chroot, porta 8080 | modello locale (llama.cpp, Qwen2.5 1.5B o 0.5B) |
 
 Flusso: l'app copia l'agente nel chroot, avvia il modello e l'agente, poi apre la pagina
@@ -22,19 +22,21 @@ Flusso: l'app copia l'agente nel chroot, avvia il modello e l'agente, poi apre l
 
 ## Installazione
 
-### Con l'app (consigliata)
+### Con l'app
 
-1. Copia `apk/NH-AI-Master.apk` sul telefono e installalo (serve il permesso
-   "installa app sconosciute").
-2. Apri l'app e tocca **1. Installa nel chroot**.
-3. Tocca **2. Avvia modello e pagina**. La pagina si apre da sola.
-4. Il modello serve solo per il testo: la pagina funziona anche senza, con i comandi rapidi.
+> L'app Android (`NH-AI-Master.apk`) è ancora in prova e **non è pubblicata**: non è stata
+> installata su un telefono vero. Non è in questo repo e non è allegata alle release.
+> Finché non funziona, usa l'installazione da terminale, qui sotto.
+
+Quando ci sarà: copi l'APK sul telefono, dai il permesso "installa app sconosciute" e tocchi
+**1. Installa nel chroot**, poi **2. Avvia modello e pagina**. La pagina si apre dentro l'app.
+Il modello serve solo per il testo: la pagina funziona anche senza, con i comandi rapidi.
 
 Serve root. Magisk deve avere **Accesso superuser** su "App e ADB": se è su "Disattivato",
 `su` risponde "Permission denied" e non mostra nessuna richiesta. Controlla anche che
 l'app non sia nella DenyList.
 
-### A mano, dal terminale NetHunter
+### A mano, dal terminale NetHunter (modo sicuro)
 
 ```bash
 su -c "sh /sdcard/Download/install-nhai.sh"   # installa nei chroot
@@ -77,11 +79,10 @@ Verificato in una macchina di test, con un modello finto:
 stata misurata. Se qualcosa non parte, l'app scrive il motivo (manca `chroot` o `bootkali`,
 manca l'agente, manca `python3`, oppure le ultime righe di `/tmp/nh-agent.log`).
 
-## Ricompilare l'APK
+## Ricompilare l'APK (sorgenti non pubblicati)
 
-```bash
-JAVA_HOME=/percorso/jdk ANDROID_SDK=/percorso/sdk sh apk/build-apk.sh
-```
-
-Serve JDK 17, build-tools 34.0.0 e platforms;android-34. L'APK è firmato con una chiave di
-prova: si aggiorna solo con la stessa chiave, non si pubblica su un negozio.
+I sorgenti dell'app e lo script di build **non sono in questo repo**: l'app è in prova e non
+vogliamo pubblicare codice che non funziona ancora. L'APK esce dalla pipeline
+`javac` → `d8` → `aapt2` → `zipalign` → `apksigner` (JDK 17, build-tools 34.0.0,
+platforms;android-34) ed è firmato con una chiave di prova: si aggiorna solo con la stessa
+chiave e non va su un negozio.

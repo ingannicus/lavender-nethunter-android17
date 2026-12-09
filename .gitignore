@@ -8,3 +8,6 @@ out*/
 *.tar.gz
 *.patch.orig
 *.patch.rej
+
+# l'APK non e ancora verificato: non si pubblica
+extras/nethunter-ai/apk/*.apk
