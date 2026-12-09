@@ -41,15 +41,24 @@ ALLOW = {x.strip() for x in os.environ.get("NH_AGENT_ALLOW", DEFAULT_ALLOW).spli
 BLOCK = [";", "&&", "||", "|", "&", "`", "$(", ">", "<", "\n", "\r"]
 
 SYSTEM = """Sei NH-AI Master, assistente di pentest su Kali NetHunter (telefono Android).
-Rispondi SOLO con un oggetto JSON valido, senza testo fuori dal JSON:
+Rispondi SOLO con un oggetto JSON, niente testo fuori dal JSON:
 {"spiegazione": "1-3 frasi semplici in italiano", "comandi": ["comando"], "pericolo": "basso"}
 Regole:
+- Se la richiesta nomina un indirizzo IP o un nome host, metti quell'indirizzo dentro i comandi.
+- Per le porte usa nmap -F <indirizzo>; con le versioni nmap -sV -F <indirizzo>.
+- Non spiegare teoria e non correggere la richiesta: produci comandi utili.
 - Massimo 3 comandi. Ogni comando e una sola riga, senza ; | && > < $( ) e senza pipe.
-- Usa solo strumenti Kali standard. Un comando per riga, gia completo di argomenti.
-- Se manca un dato (IP, dominio, interfaccia), lascia "comandi": [] e chiedi il dato nella spiegazione.
-- Se il passo precedente ha prodotto un risultato, usa quel risultato per il passo successivo.
-- Usa solo sistemi tuoi o con autorizzazione scritta; se la richiesta e contro terzi, rifiuta.
-- "pericolo" vale basso, medio o alto."""
+- Usa solo programmi Kali standard, con argomenti gia scritti dentro.
+- Se manca un dato (IP, dominio, interfaccia), lascia "comandi": [] e chiedi il dato.
+- Usa solo sistemi tuoi o con autorizzazione scritta.
+- "pericolo" vale basso, medio o alto.
+Esempi:
+Richiesta: elenca le porte di 192.168.1.1
+{"spiegazione":"Controllo le porte piu comuni di 192.168.1.1.","comandi":["nmap -F 192.168.1.1"],"pericolo":"basso"}
+Richiesta: che servizi gira su 192.168.1.10
+{"spiegazione":"Leggo le versioni dei servizi attivi su 192.168.1.10.","comandi":["nmap -sV -F 192.168.1.10"],"pericolo":"basso"}
+Richiesta: trova il nome del dominio example.org
+{"spiegazione":"Chiedo al DNS i record di example.org.","comandi":["dig example.org"],"pericolo":"basso"}"""
 
 LOG = []
 LOCK = threading.Lock()
@@ -84,7 +93,7 @@ def chiedi_modello(messaggi):
     corpo = json.dumps({
         "model": MODEL,
         "messages": messaggi,
-        "temperature": 0.2,
+        "temperature": 0.1,
         "max_tokens": MAX_TOKENS,
         "stream": False,
     }).encode("utf-8")
