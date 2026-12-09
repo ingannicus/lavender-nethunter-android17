@@ -97,9 +97,21 @@ have apt-get || fail "apt-get non trovato: questo script gira nel chroot Kali, n
 if [ -n "$MISSING" ] || [ "$BUILT" = 0 ]; then
     say "== 1/4 installo le dipendenze (apt)"
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq || fail "apt-get update fallito: manca la rete? controlla 'ping -c1 deb.debian.org' e /etc/resolv.conf"
-    apt-get install -y -qq git cmake build-essential curl python3 ca-certificates >/dev/null \
-        || fail "apt-get install fallito: libera spazio o ripara apt ('apt --fix-broken install')"
+    apt-get update -qq || fail "apt-get update fallito: manca la rete? controlla 'ping -c1 http.kali.org' e /etc/resolv.conf"
+    if ! apt-get install -y git cmake make gcc g++ python3 curl; then
+        # se i repository non hanno Kali, lo aggiungo e riprovo una volta
+        if ! grep -qs 'kali-rolling' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; then
+            say "   aggiungo il repository Kali ufficiale e riprovo"
+            echo "deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware" >> /etc/apt/sources.list
+            apt-get update -qq || true
+            apt-get install -y git cmake make gcc g++ python3 curl && : || fail "apt-get install fallito: libera spazio o ripara apt ('apt --fix-broken install')"
+        else
+            fail "apt-get install fallito: libera spazio o ripara apt ('apt --fix-broken install')"
+        fi
+    fi
+    # i certificati servono solo per https: se non li trova, continuo
+    apt-get install -y ca-certificates >/dev/null 2>&1 || \
+        say "   nota: ca-certificates non trovato, continuo lo stesso"
 fi
 
 say "== 2/4 compilo llama.cpp (20-60 minuti su questo telefono)"

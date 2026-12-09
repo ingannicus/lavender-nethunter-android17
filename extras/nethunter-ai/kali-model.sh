@@ -48,13 +48,27 @@ if ! "$BIN/setup-local-model.sh" --check >/tmp/nhai-check.log 2>&1; then
     echo ""
     echo "2b/3 installo i comandi mancanti con apt"
     export DEBIAN_FRONTEND=noninteractive
-    if apt-get update -qq >/dev/null 2>&1 &&
-       apt-get install -y -qq git cmake build-essential curl python3 ca-certificates >/dev/null 2>&1; then
+
+    # se la lista dei pacchetti non ha Kali, la aggiungo (capita sui chroot vecchi)
+    if ! apt-cache policy cmake 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+        if ! grep -qs 'kali-rolling' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; then
+            echo "   aggiungo il repository Kali ufficiale"
+            echo "deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware" >> /etc/apt/sources.list
+        fi
+    fi
+
+    apt-get update >/tmp/nhai-apt.log 2>&1 || true
+    if apt-get install -y git cmake make gcc g++ python3 curl >>/tmp/nhai-apt.log 2>&1; then
+        # i certificati non servono a tutti: se mancano, non fermano l'installazione
+        apt-get install -y ca-certificates >>/tmp/nhai-apt.log 2>&1 || \
+            echo "   nota: ca-certificates non installato, continuo (curl funziona gia)"
         "$BIN/setup-local-model.sh" --check || {
             echo "ERRORE: manca ancora qualcosa (vedi sopra)."; exit 1; }
     else
-        echo "ERRORE: apt non riesce a installare. Prova a mano:"
-        echo "  apt update && apt install -y git cmake build-essential curl python3 ca-certificates"
+        echo "ERRORE: apt non riesce a installare. Ultime righe di apt:"
+        tail -n 12 /tmp/nhai-apt.log
+        echo ""
+        echo "Log completo: /tmp/nhai-apt.log"
         exit 1
     fi
 fi
