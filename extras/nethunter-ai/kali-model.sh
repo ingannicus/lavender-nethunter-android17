@@ -32,9 +32,28 @@ installa_cmake() {
     rm -rf /opt/cmake && mkdir -p /opt/cmake
     tar -xzf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1 || {
         echo "ERRORE: non riesco a scompattare cmake"; return 1; }
-    install -m 755 /opt/cmake/bin/cmake /usr/local/bin/cmake || return 1
-    [ -x /opt/cmake/bin/ctest ] && install -m 755 /opt/cmake/bin/ctest /usr/local/bin/ctest
-    echo "   cmake pronto: $(cmake --version | head -1)"
+    pref="${NHAI_PREFIX:-/usr/local}"
+    mkdir -p "$pref/bin" "$pref/share"
+
+    # cmake cerca i suoi moduli in <prefisso>/share/cmake-3.31: li copio anche
+    rm -f "$pref"/bin/cmake "$pref"/bin/ctest
+    install -m 755 /opt/cmake/bin/cmake "$pref/bin/cmake" || return 1
+    [ -x /opt/cmake/bin/ctest ] && install -m 755 /opt/cmake/bin/ctest "$pref/bin/ctest"
+    rm -rf "$pref/share/cmake-3.31"
+    cp -r /opt/cmake/share/cmake-3.31 "$pref/share/" || return 1
+
+    # la prova vera: senza moduli cmake stampa "Could not find CMAKE_ROOT"
+    if "$pref/bin/cmake" --version 2>&1 | grep -q CMAKE_ROOT; then
+        echo "   i moduli non si trovano, uso un lanciatore"
+        rm -f "$pref/bin/cmake"
+        printf '#!/bin/sh\nexec /opt/cmake/bin/cmake "$@"\n' > "$pref/bin/cmake"
+        chmod 755 "$pref/bin/cmake"
+    fi
+    if "$pref/bin/cmake" --version 2>&1 | grep -q CMAKE_ROOT; then
+        echo "ERRORE: cmake non trova i suoi moduli in $pref"
+        return 1
+    fi
+    echo "   cmake pronto: $("$pref/bin/cmake" --version 2>/dev/null | head -1)"
 }
 
 # scarica un file da raw o dal CDN; rifiuta le risposte troppo piccole (pagine di errore)
