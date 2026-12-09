@@ -1,0 +1,89 @@
+#!/bin/sh
+# install-nhai.sh — mette NH-AI Master in tutti i chroot Kali NetHunter.
+# Si lancia da Android, come root, con una sola riga dal PC:
+#   adb shell su -c "sh /sdcard/install-nhai.sh"
+# Non serve entrare nel chroot. Non tocca il sistema. Rimozione: --remove
+set -eu
+
+BASE="${NH_BASE:-/data/local/nhsystem}"
+PAYLOAD="__PAYLOAD__"
+
+[ "$(id -u)" = "0" ] || { echo "ERRORE: serve root. Usa: su" >&2; exit 1; }
+
+rimuovi=0
+[ "${1:-}" = "--remove" ] && rimuovi=1
+
+crea_wrapper() {
+    cat <<EOF
+#!/bin/sh
+# nhagent — avvia, ferma o controlla NH-AI Master (pagina web locale).
+set -u
+# PATH del chroot: quello di Android non vale qui dentro
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+PIDF="\${NH_AGENT_PIDFILE:-/tmp/nh-agent.pid}"
+APP="/usr/local/bin/nhai-agent.py"
+PORT="\${NH_AGENT_PORT:-8099}"
+vivo() { [ -f "\$PIDF" ] && kill -0 "\$(cat "\$PIDF" 2>/dev/null)" 2>/dev/null; }
+case "\${1:-start}" in
+start)
+    command -v python3 >/dev/null 2>&1 || { echo "manca python3"; exit 1; }
+    if vivo; then echo "gia attivo"; else
+        if command -v setsid >/dev/null 2>&1; then
+            setsid python3 "\$APP" </dev/null >/tmp/nh-agent.log 2>&1 &
+        else
+            nohup python3 "\$APP" </dev/null >/tmp/nh-agent.log 2>&1 &
+        fi
+        echo \$! > "\$PIDF"
+        sleep 1
+        vivo || { echo "non parte; vedi /tmp/nh-agent.log"; exit 1; }
+    fi
+    echo "Apri nel browser del telefono:  http://127.0.0.1:\$PORT"
+    ;;
+stop)
+    if vivo; then kill "\$(cat "\$PIDF")" && rm -f "\$PIDF" && echo "fermato"; else echo "non era attivo"; fi
+    ;;
+status)
+    if vivo; then echo "attivo su http://127.0.0.1:\$PORT"; else echo "spento"; fi
+    ;;
+*)
+    echo "Uso: nhagent <start|stop|status>" >&2; exit 2 ;;
+esac
+EOF
+}
+
+n=0
+for root in "$BASE"/kali-*/root; do
+    [ -d "$root" ] || continue
+    chroot_dir=$(dirname "$root")
+    bin="$root/usr/local/bin"
+    n=$((n + 1))
+    if [ "$rimuovi" = "1" ]; then
+        rm -f "$bin/nhai-agent.py" "$bin/nhagent"
+        echo "rimosso da $chroot_dir"
+        continue
+    fi
+    echo "installo in $chroot_dir"
+    mkdir -p "$bin"
+    printf '%s' "$PAYLOAD" | base64 -d > "$bin/nhai-agent.py" || { echo "ERRORE: decodifica base64" >&2; exit 1; }
+    crea_wrapper > "$bin/nhagent"
+    chmod 755 "$bin/nhai-agent.py" "$bin/nhagent"
+    if command -v chroot >/dev/null 2>&1; then
+        if chroot "$chroot_dir" /usr/bin/python3 -c 'print(1)' >/dev/null 2>&1; then
+            echo "  python3: ok"
+        else
+            echo "  ATTENZIONE: python3 non risponde nel chroot. Dentro Kali: apt install python3"
+        fi
+    fi
+done
+
+[ "$n" -gt 0 ] || { echo "ERRORE: nessun chroot kali-* in $BASE" >&2; exit 1; }
+if [ "$rimuovi" = "1" ]; then
+    echo "Rimosso da $n chroot."
+    exit 0
+fi
+echo "Fatto: $n chroot."
+echo "Prossimi passi (dentro Kali, oppure con nhagent dalla riga di sopra):"
+echo "  1. nh-ai-serve start"
+echo "  2. nhagent start"
+echo "  3. browser del telefono: http://127.0.0.1:8099"
