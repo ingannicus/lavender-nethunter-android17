@@ -17,8 +17,7 @@ Bluetooth HCI e supporto moduli.
   `CONFIG_CFI_CLANG=y` + `CONFIG_CFG80211_WEXT=y` la prima ioctl WEXT (`aireplay-ng`,
   `iwconfig`, `airmon-ng`) produceva
   `Kernel panic - not syncing: CFI failure (target: cfg80211_wext_giwmode.cfi_jt)`.
-  La patch `0003` registra wrapper con la firma esatta di `iw_handler`. Segnalazione e
-  patch di [_pirat3](https://github.com/thingsmart), testate da lui su Android 17.
+  La patch `0003` registra wrapper con la firma esatta di `iw_handler`, testate su Android 17.
 - **Bluetooth con dongle USB**: aggiunti `CONFIG_BT_HCIBTUSB`, `_BCM`, `_RTL`.
 - **Firmware AR9271 incorporato nel kernel** (`CONFIG_EXTRA_FIRMWARE`): l'adattatore parte
   anche se la ROM non ha `htc_9271-1.4.0.fw` in `/vendor/firmware/`.
